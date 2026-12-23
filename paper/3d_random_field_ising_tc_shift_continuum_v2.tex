@@ -25,21 +25,27 @@
 \subjclass[2020]{Primary 82B44; Secondary 82B27, 82B20, 60K35}
 \keywords{random-field Ising model, critical temperature, Imry--Ma, crossover scaling, continuum limit, conformal field theory, universality}
 
+\usepackage{xurl}
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25349127}{December 17, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/CSBFS.NPPOP}{mathpreprints.org/CSBFS.NPPOP}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-In three dimensions, a weak random magnetic field does not destroy the low-temperature ordered phase of the Ising ferromagnet, but its effect at and just below the pure critical temperature was open. We prove that independent random fields of any nonzero strength strictly lower the ordering temperature of the nearest-neighbour Ising model on the cubic lattice. For every nonconstant i.i.d.\ field law, with no symmetry, moment or smallness assumption, the disorder-averaged influence of the boundary decays exponentially, and the Gibbs measure is almost surely unique, throughout an open interval of inverse temperatures containing the pure critical point $\beta_c$. For symmetric unit-variance fields $h_i=\varepsilon g_i$ with $\varepsilon$ small, the same exponential decay holds for $0\le\beta-\beta_c\le c\varepsilon^2$. At $\beta_c$ we identify the crossover scale $R(\varepsilon)=\varepsilon^{-2/(3-2\Delta)+o(1)}$, where $\Delta$ is the spin dimension of the critical three-dimensional Ising model: beyond a large multiple of this scale, the disorder-averaged boundary influence and both connected and disconnected correlations decay exponentially, while on a small fixed fraction of it the thermal and the disorder-induced block fluctuations stay of order one. We construct the infinite-volume three-dimensional continuum random-field Ising model as the universal joint scaling limit of the rescaled disorder and the random Gibbs measure. We also prove universal finite positive limits, in crossover units, for the connected and disconnected susceptibilities, both second-moment correlation lengths, the local overlap and the singular part of the quenched pressure; the pressure amplitude equals $(3-2\Delta)/6$ times the overlap amplitude. The proofs use the recent construction of the critical three-dimensional Ising field. Elementary steps of the proofs are verified in Lean.\footnotemark
+In three dimensions, a weak random magnetic field does not destroy the low-temperature ordered phase of the Ising ferromagnet, but its effect at and just below the pure critical temperature was open. We prove that independent random fields of any nonzero strength strictly lower the ordering temperature of the nearest-neighbour Ising model on the cubic lattice. For every nonconstant i.i.d.\ field law, with no symmetry, moment or smallness assumption, the disorder-averaged influence of the boundary decays exponentially, and the Gibbs measure is almost surely unique, throughout an open interval of inverse temperatures containing the pure critical point $\beta_c$. For symmetric unit-variance fields $h_i=\varepsilon g_i$ with $\varepsilon$ small, the same exponential decay holds for $0\le\beta-\beta_c\le c\varepsilon^2$. At $\beta_c$ we identify the crossover scale $R(\varepsilon)=\varepsilon^{-2/(3-2\Delta)+o(1)}$, where $\Delta$ is the spin dimension of the critical three-dimensional Ising model: beyond a large multiple of this scale, the disorder-averaged boundary influence and both connected and disconnected correlations decay exponentially, while on a small fixed fraction of it the thermal and the disorder-induced block fluctuations stay of order one. We construct the infinite-volume three-dimensional continuum random-field Ising model as the universal joint scaling limit of the rescaled disorder and the random Gibbs measure. We also prove universal finite positive limits, in crossover units, for the connected and disconnected susceptibilities, both second-moment correlation lengths, the local overlap and the singular part of the quenched pressure; the pressure amplitude equals $(3-2\Delta)/6$ times the overlap amplitude. The proofs use the recent construction of the critical three-dimensional Ising field.\footnotemark[2]
 \end{abstract}
-\footnotetext{Selected finite-graph calculations and deductions from the estimates of the critical model are verified in Lean 4; the infinite-volume and continuum results of Theorems 1.1--1.4 remain outside the formalization. The proofs were checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. The formalization covers the oscillation and monotonicity facts of Section 2.1, the field-derivative, restoration and endpoint identities of Section 2, Lemma 3.2 given the ghost bound (14.12) of Huang, the representation and orthogonality identities of Section 4, Lemma 5.1, and the deductions giving the correlation-length limits and the pressure amplitude $\frac{3-2\Delta}{6}q_*$ of Theorem 1.5, which use explicit hypotheses on the critical scale bounds, the regular variation of the normalization, and the infinite-volume estimates of Sections 2--5. Lean source: \url{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v1/lean}}
-
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25349127}{doi:10.5281/zenodo.25349127} (latest \href{https://doi.org/10.5281/zenodo.25349126}{25349126}) $\cdot$ \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03684}{Hexagon 2612.03684}
+\item \textbf{2026-12-23, 03:09 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25550287}{doi:10.5281/zenodo.25550287} $\cdot$ \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 31 of 42 checked statements are proved unconditionally (monotonicity, field-derivative, and pinning facts for finite graphs in~Section~2, steps in~Section~3, the representation and orthogonality identities in~Section~4, Lemma~5.1, and steps toward Lemma~5.3 and Theorems~5.4--5.6), and 11 (Lemma~3.2, Equations~2, 27, 33, 38, and~41, and steps of~Section~2, Lemma~5.2, and Theorems~5.4 and~5.5) are proved from estimates for the critical model, cited from~\cite{DSS,Huang} or proved by hand in this paper: scale bounds, regular variation of the normalization, the ghost bound, free-cube comparisons, and infinite-volume estimates in~Sections~2--5, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~1.1--1.5 and~5.4--5.6, Propositions~2.1, 3.1, and~4.1, and Lemmas~2.2, 2.3, 4.2, 5.2, and~5.3 are not formalized as stated.}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
@@ -2064,7 +2070,7 @@ by $p_+ < 3/2$, the difference is negligible on scale $R^{-3}$, yielding
 
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 
