@@ -1,0 +1,2154 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Any Random Magnetic Field Lowers the 3D Ising Critical Temperature},
+  pdfauthor={Dave Goel}
+}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+
+\title[Random Fields Lower the 3D Ising Critical Temperature]{Any Random Magnetic Field Lowers the 3D Ising Critical Temperature}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B44; Secondary 82B27, 82B20, 60K35}
+\keywords{random-field Ising model, critical temperature, Imry--Ma, crossover scaling, continuum limit, conformal field theory, universality}
+
+\usepackage{xurl}
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize \href{https://doi.org/10.5281/zenodo.25349127}{December 17, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/CSBFS.NPPOP}{mathpreprints.org/CSBFS.NPPOP}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+In three dimensions, a weak random magnetic field does not destroy the low-temperature ordered phase of the Ising ferromagnet, but its effect at and just below the pure critical temperature was open. We prove that independent random fields of any nonzero strength strictly lower the ordering temperature of the nearest-neighbour Ising model on the cubic lattice. For every nonconstant i.i.d.\ field law, with no symmetry, moment or smallness assumption, the disorder-averaged influence of the boundary decays exponentially, and the Gibbs measure is almost surely unique, throughout an open interval of inverse temperatures containing the pure critical point $\beta_c$. For symmetric unit-variance fields $h_i=\varepsilon g_i$ with $\varepsilon$ small, the same exponential decay holds for $0\le\beta-\beta_c\le c\varepsilon^2$. At $\beta_c$ we identify the crossover scale $R(\varepsilon)=\varepsilon^{-2/(3-2\Delta)+o(1)}$, where $\Delta$ is the spin dimension of the critical three-dimensional Ising model: beyond a large multiple of this scale, the disorder-averaged boundary influence and both connected and disconnected correlations decay exponentially, while on a small fixed fraction of it the thermal and the disorder-induced block fluctuations stay of order one. We construct the infinite-volume three-dimensional continuum random-field Ising model as the universal joint scaling limit of the rescaled disorder and the random Gibbs measure. We also prove universal finite positive limits, in crossover units, for the connected and disconnected susceptibilities, both second-moment correlation lengths, the local overlap and the singular part of the quenched pressure; the pressure amplitude equals $(3-2\Delta)/6$ times the overlap amplitude. The proofs use the recent construction of the critical three-dimensional Ising field.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:45 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25349127}{doi:10.5281/zenodo.25349127} (latest \href{https://doi.org/10.5281/zenodo.25349126}{25349126}) $\cdot$ \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03684}{Hexagon 2612.03684}
+\item \textbf{2026-12-23, 03:09 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25550287}{doi:10.5281/zenodo.25550287} $\cdot$ \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v2}{GitHub v2}
+\item \textbf{2026-12-24, 02:04 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25565878}{doi:10.5281/zenodo.25565878} $\cdot$ \href{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v3/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Palomar entry: \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000018&version=1} ). Theorems~1.1 to~1.5, Proposition~4.1, the decay in Lemma~5.2(2), the exponent of $R(\varepsilon)$ and~(33) are proved in Lean, with no step of this paper assumed. They are proved from seven results of~\cite{Huang} on the critical model, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms): the convergence of the moments and the two-point function in Theorem~1.1, (4.20), (7.12), the upper bound in Theorem~14.4, Corollary~14.7, Theorem~15.2 and~(15.9). Theorem~1.1 needs only~(7.12) and Corollary~14.7. Theorem~1.1 of~\cite{DSS} is proved in Lean for finite graphs and finite fields. The Lean proofs of Theorems~1.2, 1.4 and~1.5 take another route than Sections~3 to~5. Not formalized: the description of $\mathcal Q_t$ as a posterior law in Section~4 (Lean proves that the measurable map $\mathcal Q_t$ exists and is the same for all these laws of the fields), Lemma~3.2 for general finite graphs (Lean has it for sets of lattice sites), Lemmas~4.2 and~5.3, and the uniform integrability for test functions in Lemma~5.2(1).}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+We study the nearest-neighbour Ising model on $\mathbb Z^3$ at inverse
+temperature $\beta$, in an external field $h=(h_i)_{i\in\mathbb Z^3}$
+made of independent copies of a real random variable:
+\[
+ \mu_h(\sigma)\ \propto\ \exp\Big(\beta\sum_{i\sim j}\sigma_i\sigma_j
+     +\sum_i h_i\sigma_i\Big).
+\]
+This is the random-field Ising model (RFIM). Write $\beta_c$ for the
+critical inverse temperature of the pure model ($h\equiv0$). Our main
+contributions are:
+\begin{itemize}
+\item \textbf{Random fields strictly lower the ordering temperature.}
+ For \emph{every} nonconstant i.i.d.\ field law, with no moment, symmetry
+ or smallness assumption, there is an open interval of inverse
+ temperatures containing $\beta_c$ on which the influence of the
+ boundary decays exponentially and the Gibbs measure is almost surely
+ unique (Theorem~\ref{thm:intro-strict}). Together with the
+ high-temperature mixing of Ding, Song and Sun~\cite{DSS}, there is no
+ phase coexistence for any $\beta<\beta_c+\delta$, with $\delta>0$
+ depending on the law. For Gaussian disorder, Ding, Liu and
+ Xia~\cite{DingLiuXia} proved that order survives at every fixed
+ $\beta>\beta_c$ once the disorder is weak enough. So, as the disorder
+ vanishes, the region of order approaches $\beta_c$, but for every
+ disorder strength it stays at a positive distance from $\beta_c$. We do
+ not assume that the region of order is an interval in $\beta$.
+\item \textbf{A quantitative shift.} For symmetric unit-variance
+ disorder $h_i=\varepsilon g_i$, there is no order whenever
+ $0\le\beta-\beta_c\le c\,\varepsilon^2$
+ (Theorem~\ref{thm:intro-window}).
+\item \textbf{The critical crossover in three dimensions.} At $\beta_c$
+ the disorder takes over at the scale
+ $R(\varepsilon)=\varepsilon^{-2/(3-2\Delta)+o(1)}$, where $\Delta$ is the
+ spin dimension of the critical three-dimensional Ising model. On larger
+ scales, boundary influence and correlations decay exponentially, with
+ prefactors of critical size. On a fixed fraction of that scale, both
+ the thermal and the disorder-induced block fluctuations stay of order one
+ (Theorem~\ref{thm:intro-crossover}). This is the three-dimensional
+ counterpart of the planar result of Ding, Huang and Xia~\cite{DingHuangXia},
+ where the corresponding exponent is $8/7$.
+\item \textbf{The three-dimensional continuum random-field Ising model.}
+ The rescaled spin field and the rescaled disorder converge jointly. The
+ limit is a white noise $W$ together with a random probability measure
+ $\mathcal Q_t(W)$ on distributions, built from $W$ and the continuum
+ critical spin field (Theorem~\ref{thm:intro-continuum}). In two
+ dimensions the analogous object was constructed by Bowditch and
+ Sun~\cite{BowditchSun}.
+\item \textbf{Universal amplitudes.} The connected and disconnected
+ susceptibilities, both second-moment correlation lengths, the local
+ overlap and the singular part of the quenched pressure all have finite
+ positive limits in the crossover units. These limits do not depend on
+ the symmetric unit-variance law of the disorder. The pressure amplitude
+ equals $\frac{3-2\Delta}{6}$ times the overlap amplitude
+ (Theorem~\ref{thm:intro-amplitudes}).
+\end{itemize}
+
+\subsection{Statements}
+Throughout, $\chi_d=\sum_{x\in Q_d}\mathbb E_0[\sigma_0\sigma_x]$ is the
+pair function of the infinite-volume pure critical state summed over the
+cube $Q_d$, and $A_d=\chi_d/d^3$. Thus $A_d$ is comparable to the
+critical two-point function at distance $d$, and
+$A_d=d^{-2\Delta+o(1)}$, by~\cite{Huang} and regular variation
+(see~\eqref{eq:amp-rv}). For real $r$ we write $Q_r$ for
+$Q_{\lfloor r\rfloor}$. For an increasing local function $F$ and a set
+$B$ of sites, $D(F,B)$ is the difference of the means of $F$ when all
+spins of $B$ are pinned to $+1$ and to $-1$.
+
+\begin{theorem}[Strict depression]\label{thm:intro-strict}
+Let the $h_i$ be i.i.d.\ with a nonconstant law. There are
+$\delta,c,C>0$ such that for $|\beta-\beta_c|<\delta$ and all $r\ge1$
+\[
+ \mathbb E\,\big[\mu_h(\sigma_0\mid\partial Q_r+)
+       -\mu_h(\sigma_0\mid\partial Q_r-)\big]\le Ce^{-cr}.
+\]
+In particular, for each such $\beta$, the infinite-volume Gibbs measure is almost surely unique.
+The same holds if the fields are multiplied by a positive continuous
+function of $\beta$. (Proposition~\ref{prop:rfmix}.)
+\end{theorem}
+
+\begin{theorem}[A window of order $\varepsilon^2$]\label{thm:intro-window}
+Let $h_i=\varepsilon g_i$ with $g_i$ i.i.d., symmetric, of unit variance.
+There are $c,\varepsilon_0>0$ such that for $0<\varepsilon<\varepsilon_0$
+and $0\le\beta-\beta_c\le c\varepsilon^2$ the disorder-averaged
+boundary influence decays exponentially in $r$, as in
+Theorem~\ref{thm:intro-strict}; the constants in this estimate may depend on
+$\varepsilon$. (Proposition~\ref{prop:rfshift}; for
+$\beta<\beta_c$ see~\cite{DSS}.)
+\end{theorem}
+
+Define the crossover scale $R=R(\varepsilon)$ by
+$\varepsilon=b_R/R^{3/2}$, where $b_R$ is the critical normalization of
+the spin field~\cite{Huang}. In particular $\varepsilon^2\chi_R\asymp1$,
+and $R(\varepsilon)=\varepsilon^{-2/(3-2\Delta)+o(1)}$.
+
+\begin{theorem}[Critical crossover]\label{thm:intro-crossover}
+Let $\beta=\beta_c$ and let $h$ be as in Theorem~\ref{thm:intro-window}.
+There are $c,C,\varepsilon_0>0$ such that for $0<\varepsilon<\varepsilon_0$,
+$r\ge CR$ and $|x|_\infty=r$,
+\[
+ \mathbb E\,D(\sigma_0,\partial Q_r)\le C\sqrt{A_R}\,e^{-cr/R},\qquad
+ \mathbb E\operatorname{Cov}_{\mu_h}(\sigma_0,\sigma_x)\le C A_R\,e^{-cr/R}.
+\]
+For $d=\lfloor aR\rfloor$ with a small fixed $a>0$, and
+$Z=\sum_{i\in Q_d}\sigma_i/(|Q_d|\sqrt{A_d})$, both
+$\mathbb E\operatorname{Var}_{\mu_h}Z$ and
+$\operatorname{Var}(\mu_hZ)$ are bounded away from zero as $\varepsilon\to0$.
+(Proposition~\ref{prop:rfmix} and Lemma~\ref{lem:rfpositive}.)
+\end{theorem}
+
+\begin{theorem}[Continuum limit]\label{thm:intro-continuum}
+Let $\beta=\beta_c$ and $h_i=\varepsilon g_i$ with $g_i$ i.i.d.,
+symmetric, of unit variance. Here, unlike in the calibration above,
+$\varepsilon=\varepsilon_R$ may be any sequence with
+$\varepsilon_RR^{3/2}/b_R\to t\in[0,\infty)$. Let $X_R=b_R\sigma_i$ and
+$W_R=R^{3/2}g_i$ on the cell $R^{-1}(i+[0,1)^3)$.
+Then the pair formed by $W_R$ and the random law of $X_R$ under $\mu_h$
+converges in distribution, in
+$H^{-2}_{\rm loc}(\mathbb R^3)\times\mathcal P(H^{-2}_{\rm loc}(\mathbb R^3))$,
+to $(W,\mathcal Q_t(W))$. Here $W$ is white noise, and $\mathcal Q_0$ is
+the pure continuum law. (Proposition~\ref{prop:rfcontinuum}.)
+\end{theorem}
+
+\begin{theorem}[Universal amplitudes]\label{thm:intro-amplitudes}
+Let $\beta=\beta_c$ and $\varepsilon=b_R/R^{3/2}$. There are finite
+positive constants, independent of the symmetric unit-variance law, which
+are the limits, as $R\to\infty$, of
+$\varepsilon^2\chi^{\rm conn}_R$, $\varepsilon^2\chi^{\rm disc}_R$,
+of the two normalized second moments, and of
+$b_R^2\,\mathbb E[\mu_h(\sigma_0)^2]\to q_*$. Moreover
+\[
+ R^3\big(p(0)+\mathbb E\log\cosh(\varepsilon g_1)-p(\varepsilon)\big)
+ \longrightarrow\frac{3-2\Delta}{6}\,q_* .
+\]
+Under a finite exponential moment, $\mathbb E\log\cosh$ may be replaced
+by $\log\mathbb E\cosh$, since the two differ by $O(\varepsilon^4)=o(R^{-3})$.
+(Theorems~\ref{thm:susc-xi}, \ref{thm:overlap} and \ref{thm:pressure}.)
+\end{theorem}
+
+\subsection{Background}
+Imry and Ma~\cite{ImryMa} argued that a random field destroys order in
+two dimensions but not in three. Both halves are theorems:
+Aizenman and Wehr~\cite{AizenmanWehr} proved uniqueness in $d\le2$, and
+Imbrie~\cite{Imbrie} proved long-range order of the ground state in $d=3$ at weak
+disorder, and Bricmont and Kupiainen~\cite{BricmontKupiainen} proved long-range
+order in $d\ge3$ at low temperature and weak disorder.
+Ding and Zhuang~\cite{DingZhuang} gave a short new proof of the latter, and
+Ding, Liu and Xia~\cite{DingLiuXia} extended it, for Gaussian disorder, to
+every temperature below the pure critical one, for disorder small
+depending on the temperature.
+Above the pure critical temperature, Ding, Song and Sun~\cite{DSS}
+proved a correlation inequality: the influence of the boundary is largest
+at zero field. With it they obtained strong spatial mixing for all
+$\beta<\beta_c$ and all fields. Their inequality is also one of our tools.
+
+What happens at and just below the pure critical temperature in three
+dimensions was open. There the pure model is critical, and a weak random
+field is a relevant perturbation: by the Imry--Ma scaling, its effect on a
+block of radius $R$ is of order $\varepsilon^2\chi_R$, which grows like
+$\varepsilon^2R^{3-2\Delta}$. In two dimensions, where $\Delta=1/8$ is
+exactly known, Ding, Huang and Xia~\cite{DingHuangXia} showed for Gaussian
+disorder of variance $\varepsilon^2$ that, at $T_c$ in a box of side $N$
+and in the regime where $\varepsilon N^{7/8}$ is bounded below, the
+boundary influence is reduced by a factor $e^{-\Theta(\varepsilon^{8/7}N)}$. Bowditch and Sun~\cite{BowditchSun}
+constructed the planar continuum RFIM from the continuum magnetization
+field of Camia, Garban and Newman~\cite{CamiaGarbanNewman}, and Huang,
+Papon and Xia~\cite{HuangPaponXia} studied its interfaces. In three
+dimensions all of these questions need critical input that, until
+recently, was not available.
+
+\subsection{Inputs and strategy}
+That input is the construction of the three-dimensional critical Ising
+field by Huang~\cite{Huang}. It gives a spin dimension
+$\frac12<\Delta<\frac34$. It also gives ratio bounds for the
+probabilities of whole spin configurations across a gap, uniform in
+external fields and pins, and a test that compares pinning a block with
+tilting it by its normalized magnetization. In~\cite{Magnetic} these
+inputs were combined with a shell argument to control the critical model
+in a constant magnetic field. Here the small factor in that shell argument
+comes from the \emph{randomness} of the field, not from its size or sign.
+
+The key step is an averaged version of the shell argument. We work with
+the oscillation $D(F,B)$ of a fixed increasing observable $F$. This
+quantity does not depend on the fields on $B$. So when we integrate by
+parts in the disorder on a shell (Gaussian integration by parts, or an
+exact two-interval substitute for an arbitrary law), the outer oscillation
+factors out. The covariance of $F$ with the shell magnetization is then
+smaller by a factor $1/(\varepsilon\sqrt{\chi_L})$. The strict inequality
+$\Delta>\frac12$ is what makes the single-site version of this gain beat
+the area of the shell, for any fixed nonconstant law. For the crossover
+scale we erase the disorder near each block at a cost
+$O(\varepsilon^2\chi_d)$, and apply the critical pin-versus-tilt test.
+For inverse temperatures slightly above $\beta_c$ (that is, temperatures
+slightly below the pure critical one), a ghost-spin form of the
+response inequality controls the derivative in the coupling. It allows an
+increase of order $1/\chi_R\asymp\varepsilon^2$ at fixed geometry.
+
+\subsection*{Organization}
+Section~\ref{sec:rfmix} proves the screening estimates,
+Theorem~\ref{thm:intro-strict}, and the block-variance lower bounds
+(Subsection~\ref{sec:rfpositivity}). Section~\ref{sec:rfshift} proves the
+$\varepsilon^2$ window. Section~\ref{sec:rfcontinuum} constructs the continuum
+measure. Section~\ref{sec:amplitudes} proves the amplitude limits.
+
+
+
+
+\section{Exponential screening by independent fields}\label{sec:rfmix}
+
+We prove the boundary estimates by averaging the \emph{oscillation} for
+a fixed observable. This choice makes the quantity on the right of a
+one-step estimate independent of all the fields used to prove that
+estimate. We use the critical separation and pinning estimates of
+\cite{Huang}. Our geometry follows the shell argument of
+\cite[\S 3]{Magnetic} for a constant field. Here the small factor comes
+from the randomness of the field, without a sign assumption on its
+realization.
+
+\subsection{Notation and bounds}
+Write $Q_u(x)$ for the closed lattice cube of radius $u$ in maximum
+norm and $Q_u=Q_u(0)$. Here $G$ denotes the pure critical pair
+function and $\chi_d=\sum_{Q_d}G$. We use the critical units $A_d$
+of \cite{Huang}. We recall the estimates we need, with
+$1<p_-<p_+<3/2$, from \cite[(4.20), (7.12)--(7.13)]{Huang}:
+\begin{equation}\label{eq:rfscale}
+ G(x)\asymp A_{1\vee |x|_\infty},\qquad \chi_d\asymp d^3 A_d,\qquad
+ c(L/d)^{p_-}\le A_d/A_L\le C(L/d)^{p_+}\quad(1\le d\le L).
+\end{equation}
+In particular
+\begin{equation}\label{eq:rfsquares}
+ \sum_{x\in Q_d}G(x)^2\le C d^3 A_d^2
+\end{equation}
+by dyadic summation using $2p_+<3$, the uniform scale bound
+corresponding to $4\Delta<3$.
+Implicit constants may change at each use. Write $\mu_h$ for the
+spin law, $C_h$ for its covariance and $\mathbb E$ for disorder
+expectation. The field coefficient in the exponent is $h_i$.
+At the pure critical coupling $\beta_c$, arbitrary finite real fields
+on the whole lattice give a unique Gibbs measure. Indeed by
+\cite[Theorem 1.1]{DSS} the difference between the two extreme boundary
+means at distance $d$ is bounded by its zero-field value, at most
+$C\sqrt{A_d}$ by \cite[Theorem 14.4]{Huang}. Monotone coupling gives
+uniqueness on every finite set. This also justifies applying the
+finite-support field bounds below by truncation, including finite
+changes and pins. The pair covariance in these fields is bounded by
+$G$ by \cite[Corollary 1.3]{DSS}, also for a free subgraph and under
+further pins, by taking limits of fields and using ferromagnetic
+comparison at zero field.
+
+For an increasing real function $F$ of finitely many spins outside
+$B$, set
+\[
+ D(F,B)=\mu_h(F\mid B+)-\mu_h(F\mid B-),
+\]
+where $B\pm$ prescribes a constant spin on $B$. By monotonicity
+this is the range over assignments to $B$. It increases with $B$ and
+is independent of the fields on $B$. For additional pins on a set $U$
+disjoint from $B$ and the support of $F$,
+\begin{equation}\label{eq:rfpins}
+ \mu_h[D(F,B\mid\sigma_U)]\le D(F,B).
+\end{equation}
+In fact the plus-pinned mean is increasing in the new pins, whose law
+given $B+$ dominates their original law. Reverse the comparison for
+$B-$.
+
+\begin{proposition}\label{prop:rfmix}
+Suppose $\beta=\beta_c$ and $h_i=\varepsilon g_i$, with independent
+copies of a symmetric real variable of variance one. Let $R\to\infty$
+with $\varepsilon^2\chi_R$ bounded above and bounded away from zero.
+There are $c,C>0$ such that, for $r\ge CR$,
+\begin{align}
+ \mathbb E D(\sigma_0,\partial Q_r)&\le C\sqrt{A_R}\,e^{-cr/R},
+ \label{eq:rfbd}\\
+ \mathbb E C_h(\sigma_0,\sigma_x)&\le C A_R e^{-cr/R}
+         \qquad (|x|_\infty=r).\label{eq:rfcov}
+\end{align}
+The boundary estimate holds with arbitrary fields outside the cube.
+For every fixed nonconstant i.i.d.\ real field law, without moment
+or symmetry requirements, throughout some neighbourhood of $\beta_c$
+the expected difference of the plus and minus central means in
+$Q_r$ is at most $C e^{-cr}$. This holds also when the fields are
+multiplied by a positive continuous function of $\beta$.
+\end{proposition}
+
+\subsection{Averaging a field derivative}
+Let $F$ be increasing and supported outside $Q_{8L}$. Set
+$D_*=D(F,Q_{8L})$, $P=Q_{5L}\setminus Q_{2L}$ and
+$Z_P=\sum_{i\in P}\sigma_i/(|P|\sqrt{A_L})$. For the two cases
+of the proposition, respectively set $\rho=\varepsilon$ and $\rho=1$.
+We claim
+\begin{equation}\label{eq:rfband}
+ 0\le \mathbb E C_h(F,Z_P)
+ \le \frac{C}{\rho\sqrt{\chi_L}}\,\mathbb E D_* .
+\end{equation}
+It suffices that the fields on $P$ have the specified product law
+independently of all other fields. The claim holds also in finite
+volumes containing $Q_{8L}$ for $\beta$ close to $\beta_c$.
+
+For $i\in P$ freeze every field except $h_i$ and write the mean as
+$f(t)$ when $h_i=t$. Conditioning on the sign at $i$ gives
+\[
+ f'(t)=C_{h_i=t}(F,\sigma_i)
+       =\tfrac12 D(F,\{i\})\operatorname{sech}^2(u+t),\qquad
+ |u|\le 6\beta .
+\]
+Indeed $2u$ is the log odds of a positive spin at $i$ with
+$h_i=0$. Changing the field from zero to $t$ multiplies those
+odds by $e^{2t}$ without changing either conditional mean of $F$.
+The bound on $u$ follows by conditioning on the neighbours at $t=0$.
+Write $h_i=\rho X_i$, absorbing any fixed positive rescaling into
+$\rho$ for the moment. Choose two bounded ordered intervals of
+positive mass $I_1,I_2$ for $X_i$, with a positive gap. Take $\psi$ a
+centred step function with jump one between them. The independent
+copy formula for $\mathbb E_i[\psi(X_i) f(\rho X_i)]$ has nonnegative
+integrand. Restricting the independent pair to $I_2\times I_1$ shows that this
+quantity is at least $c\rho D(F,\{i\})$, uniformly for $\rho$ bounded
+above. Thus it controls $\rho\,\mathbb E_i f'(h_i)$. A rescaling in a
+compact subset of $(0,\infty)$ only changes constants in the fixed-law
+case. Sum over $P$. In the term with $\sum_{i\in P}\psi(X_i)$,
+subtract $\mu_h(F\mid Q_{8L}-)$ from $\mu_h F$. This changes no
+expectation and leaves an absolute value at most $D_*$ for the
+difference. Independence of $D_*$ from these fields and the square
+root bound for the centred sum prove \eqref{eq:rfband}. We also have
+\begin{equation}\label{eq:rfsingle}
+ \mathbb E D(F,\{i\})\le C\mathbb E C_h(F,\sigma_i)
+\end{equation}
+by averaging the derivative formula on just one bounded interval.
+
+\subsection{Revealing a shell}
+Let $V\subset Q_a$, $1\le a\le L$. Take $v$ uniform on the integers in
+$[3L,4L]$. Partition $\partial Q_v$ into disjoint patches $T$ of side
+at most $d\le L/16$ on the faces, assigning seams once, and put
+$B_T=Q_d(z_T)$ about a site of $T$. Use a regular grid, so there are
+at most $C(L/d)^2$ patches and at most $C(u/d)^2$ centres within
+distance $u\ge d$ of any site at fixed $v$. At criticality
+\begin{equation}\label{eq:rfshell}
+ D(F,V)\le C\sqrt{A_L/A_a}\sqrt{A_L/A_d}\,
+                   \mathbb E_v\sum_T D(F,T).
+\end{equation}
+
+Indeed, set $W_\pm=\mathbf1_{V\pm}/\mu_h(V\pm)$. Reveal the patches
+successively. Since the shell separates $F$ and $W_\pm$, their
+covariance is the sum of the expectations of the products of their
+martingale differences. The absolute increment for $F$ is bounded by
+the oscillation on $T$ with the earlier spins fixed. Average the
+earlier spins under the spin law at the \emph{same fixed field}.
+By \eqref{eq:rfpins} this costs at most $D(F,T)$. In particular
+for $T=\{i\}$ this leaves the unconditional oscillation before
+averaging in $h_i$ in \eqref{eq:rfsingle}.
+For $W_\pm$ the successive means
+are bounded by a constant by \cite[Corollary 14.7]{Huang}, since
+the gap and diameter are in a fixed ratio or better. Each update
+multiplies the mean by a conditional probability ratio with absolute
+logarithm at most $C A_L/\sqrt{A_a A_d}$. For two small radii use
+the second inequality of \cite[(14.19)]{Huang} with the earlier
+pins. If one radius is comparable to $L$, use its first inequality
+for the smaller set, or the bounded-ratio clause for two comparable
+radii. This bounds the absolute increment by the same expression
+up to constants. Subtract the two covariance identities to obtain
+\eqref{eq:rfshell}. Enlargement from $T$ to $B_T$ is valid after
+averaging the earlier pins.
+
+Translation uses a fixed list of $m$ cubes $Q_L(z_j)$ covering
+patches of $\partial Q_{24L}$, with centres on that shell. If $F$
+is supported outside $Q_{32L}$, the same argument with the normalized
+indicators of $Q_{8L}\pm$ uses only the bounded-ratio estimate:
+\begin{equation}\label{eq:rfmove}
+ D_*\le C_0\sum_{j=1}^m D(F,Q_L(z_j)).
+\end{equation}
+Here $m$ can be bounded independently of $L$.
+
+\subsection{A fixed law and strict separation in temperature}
+Take $a=L$ and singleton patches in \eqref{eq:rfshell}. In this case
+both \eqref{eq:rfshell} and \eqref{eq:rfmove} remain valid in any
+finite box containing $Q_{32L}$ when
+\begin{equation}\label{eq:rfnear}
+ |\beta-\beta_c|L^3\le \sqrt{A_L}.
+\end{equation}
+To verify this, condition on a separating layer at radius $2L$ for
+the indicator of $V\pm$, or $16L$ for the indicator of $Q_{8L}\pm$.
+The probabilities with and without the revealed spins are mixtures
+of the same interior kernels. In each kernel, changing the interior
+bonds to critical values, keeping the fields and pins fixed, changes
+log probabilities by at most $C|\beta-\beta_c|L^3$ by comparing
+weights. The log ratios between the critical kernels for different
+layer assignments are bounded by a constant by the free subgraph
+and bounded-ratio clauses of \cite[Corollary 14.7]{Huang}. For a
+new singleton $i$ on the first shell use Bayes' formula. The
+multiplier is the probability of its observed sign given the earlier
+pins and $V\pm$, divided by that given just the earlier pins. Use
+the same argument on a separating layer of radius $L$ about $i$,
+retaining earlier pins inside. The first inequality of
+\cite[(14.19)]{Huang} gives a log ratio $O(\sqrt{A_L})$ at criticality,
+which \eqref{eq:rfnear} preserves. This proves the assertion uniformly
+in the exterior.
+
+For $F$ outside $Q_{32L}$ average \eqref{eq:rfshell} and use
+\eqref{eq:rfsingle}. Each site is counted on at most one shell,
+so \eqref{eq:rfband} gives
+\[
+ \mathbb E D(F,V)\le
+ \frac{C\sqrt{A_L}}{L}\sum_{i\in P}\mathbb E C_h(F,\sigma_i)
+ \le C\frac{L^2 A_L}{\sqrt{\chi_L}}\mathbb E D_* .
+\]
+The coefficient is $O(\sqrt{L A_L})=o(1)$ by $p_->1$. Fix $L$ so
+that multiplication by $C_0 m$ still gives at most $1/2$.
+After \eqref{eq:rfmove} the expectation is thus bounded by half
+the maximum of the expectations for the translated cubes. This
+applies repeatedly, since the observable is fixed and each step is
+an inequality between expectations.
+
+In a box $Q_r$ with $r$ large compared to this fixed $L$, interpolate
+between the extreme boundary conditions by varying their induced
+fields on the inner boundary. Their total variation summed over
+sites is $O(r^2)$. Each derivative of the central mean is a covariance
+with a spin $F$ on that inner boundary. It is at most $D(F,\{0\})$
+by conditioning on the central spin. Apply the preceding estimate
+$\lfloor r/(96L)\rfloor$ times and bound the last oscillation by two.
+All tested blocks avoid the varying fields. Integration and absorption
+of the polynomial factor prove the last assertion of
+Proposition~\ref{prop:rfmix}. Monotone coupling gives uniqueness
+almost surely, by applying the vanishing expected difference at each
+site. Together with \cite[Corollaries 1.6 and 1.8]{DSS} for $\beta<\beta_c$,
+this excludes coexistence at each inverse temperature from zero
+to $\beta_c+\delta$ for some $\delta>0$ depending on the law.
+
+\subsection{Restoring fields on a small cube}
+
+We now work at $\beta_c$ in the weak-disorder case of
+Proposition~\ref{prop:rfmix}. Fix the integer $H$ in
+\cite[(15.9)]{Huang}. For $B=Q_d(z)$ put $HB=Q_{Hd}(z)$,
+$B^*=Q_{2Hd}(z)$ and $Z_B=\sum_{i\in B}\sigma_i/(|B|\sqrt{A_d})$.
+
+\begin{lemma}\label{lem:rfpatch}
+For any $\delta>0$ there are $M<\infty$ and $\kappa>0$ such that
+for $1\le d\le\kappa R$ and increasing $F$ supported outside $B^*$,
+\begin{equation}\label{eq:rfpatch}
+ \mathbb E D(F,B)\le
+ \delta\,\mathbb E D(F,B^*)+M\mathbb E C_h(F,Z_B).
+\end{equation}
+One may condition on all fields outside $B^*$.
+\end{lemma}
+
+\begin{proof}
+Condition as stated, so $D'=D(F,B^*)$ is fixed. Write $h^0$ for $h$
+with the fields on $HB$ set to zero. We compare means with either
+constant pin on $B$ and also without pins with an additional exponent
+$tZ_B$, $|t|\le1$. In each case we claim
+\begin{equation}\label{eq:rferase}
+ \left|\mathbb E\mu_h F-\mathbb E\mu_{h^0} F\right|
+       \le C\varepsilon^2\chi_d D',
+\end{equation}
+where the two means include the same pin or tilt.
+
+Restore the fields on free sites of $HB$ in deterministic order.
+Immediately before site $i$ is restored, write $\mu$ for the current
+spin law and $m_i=\mu\sigma_i$. The mean change upon adding either
+sign of $u$ with equal probability is exactly
+\[
+ -\frac{m_i\tanh^2 u}{1-m_i^2\tanh^2 u}
+        \operatorname{Cov}_\mu(F,\sigma_i).
+\]
+Indeed the two changes before averaging are
+$\pm\tanh u\,\operatorname{Cov}_\mu(F,\sigma_i)/(1\pm m_i\tanh u)$.
+At this site the pre-existing field is zero apart from the uniformly
+bounded deterministic tilt. Thus $|m_i|\le \tanh(6\beta_c+C)<1$
+even with the pins. The expected factor $\tanh^2(\varepsilon g_i)$
+is at most $\varepsilon^2$. This calculation uses only symmetry,
+independence and the second moment.
+
+Condition on the spins on $\partial B^*$. The two observables become
+conditionally independent. The conditional mean of $F$ has range at
+most $D'$ and that of $\sigma_i$ has range at most $C\sqrt{A_d}$
+by the boundary comparison above, valid also with pins. Hence
+\[
+ 0\le\operatorname{Cov}_\mu(F,\sigma_i)\le C\sqrt{A_d}\,D'.
+\]
+Let $l$ be the smaller of $d$ and the distance to the pinned set,
+using $d$ if there are no pins. We have
+$\mathbb E |m_i|\le C\sqrt{A_l}$. To prove it, first remove the
+deterministic tilt if present. The cost by the pair bound is at most
+$C\chi_d/(d^3\sqrt{A_d})\le C\sqrt{A_d}$. Next use the free box of
+radius $\lfloor l/2\rfloor$ about $i$ with the same fields inside.
+This changes the mean by at most $C\sqrt{A_l}$, by conditioning on
+the exterior and comparing to extreme boundary conditions.
+Bounded $l$ needs only the trivial estimate. In the free box spin
+reversal and field symmetry give disorder mean zero. The variance
+is bounded by
+\[
+ C\varepsilon^2 \sum_{j\in Q_l(i)}G(i-j)^2
+ \le C\varepsilon^2 l^3 A_l^2\le C A_l .
+\]
+Indeed, replace each random variable separately by an independent
+copy and use the product variance inequality. The derivative of the
+spin mean in the corresponding field is bounded by $G(i-j)$.
+The first estimate on the sum uses \eqref{eq:rfsquares}, and
+the last uses $\varepsilon^2\chi_l\le\varepsilon^2\chi_R\le C$.
+Sites still set to zero contribute nothing. This proves the claimed
+first-moment bound even after conditioning on the exterior.
+Finally, $\sum_i\sqrt{A_l}\le C d^3\sqrt{A_d}$ over these free sites,
+since each distance below $d$ occurs at most $C d^2$ times and
+$p_+/2<1$. Summation proves \eqref{eq:rferase}.
+
+With the erased field, \cite[(15.9)]{Huang} gives
+\[
+ D_{h^0}(F,B)\le (\delta/2)D'+ M C_{h^0}(F,Z_B).
+\]
+Transfer both pinned means by \eqref{eq:rferase}. To transfer the
+covariance, use a forward difference of the untilted mean in $t$
+of step $s\in(0,1]$. The second derivative is the covariance of
+$F$ with $(Z_B-\mu Z_B)^2$ under the tilted law. Its absolute
+value is at most $D'\operatorname{Var}_\mu Z_B\le C D'$ by conditioning
+on $B^*$ and using the critical pair bound. Thus the error in the
+averaged covariance is bounded by
+$C(s+\varepsilon^2\chi_d/s)D'$. Choose $s$ small after $M$ and
+then $\kappa$ small, using
+$\varepsilon^2\chi_d\le C(d/R)^{3-p_+}$. This gives
+\eqref{eq:rfpatch}.
+\end{proof}
+
+\subsection{Choosing the length of the step}
+
+For any $\eta>0$ we show that one can take $L$ comparable to $R$,
+$L\ge R$, with
+\begin{equation}\label{eq:rfstep}
+ \mathbb E D(F,V)\le \eta\sqrt{A_L/A_a}\,\mathbb E D_*
+\end{equation}
+for all $V,F$ of \eqref{eq:rfshell}. Write $B_{T,i}=Q_{d_i}(z_T)$,
+$d_i=(2H)^i d$. Choose a large integer $J$ and take
+$\delta=(2H)^{-J}$ in Lemma~\ref{lem:rfpatch}. Decrease $\kappa$
+so that $2H\kappa\le1/4$. For $d\le\kappa R$ stop at the first $j$
+such that $d_j>\kappa R$. All cubes through $j$ are inside $P$.
+Enlarge the patch after \eqref{eq:rfshell} and iterate
+\eqref{eq:rfpatch} to get
+\[
+ \mathbb E D(F,T)\le
+ M\sum_{i<j}\delta^i\mathbb E C_h(F,Z_{B_{T,i}})
+           +\delta^j\mathbb E D_* .
+\]
+For fixed $i$, a site lies within $d_i$ of the shell for a
+fraction at most $C d_i/L$ of radii. At each such radius it belongs
+to at most $C(d_i/d)^2$ cubes. Nonnegativity of each spin covariance
+with $F$ therefore gives
+\[
+ \mathbb E_v\sum_T C_h(F,Z_{B_{T,i}})
+ \le C (L/d)^2 \sqrt{A_L/A_{d_i}}\ C_h(F,Z_P).
+\]
+By \eqref{eq:rfscale} the square root is at most $C(2H)^i$ times
+its value for $i=0$. Substituting and using \eqref{eq:rfband} yields
+\eqref{eq:rfstep} with coefficient at most
+\begin{equation}\label{eq:rfcost}
+ C_J(L/d)^2\left[
+      \frac{A_L}{A_d}\sqrt{\frac{\chi_R}{\chi_L}}
+                        +(d/R)^J\right].
+\end{equation}
+Take $L=\lceil KR\rceil$, $d=\lfloor R K^{-\gamma}\rfloor$. Apart
+from constants, the first term including the prefactor is
+\[
+ \frac dL\,\frac{\chi_R}{\chi_d}\sqrt{\frac{\chi_L}{\chi_R}}
+ \le C K^{-(p_--1)/2+\gamma(2-p_-)} .
+\]
+Choose $\gamma>0$ so this exponent is negative, then $J$ with
+$\gamma J>2(1+\gamma)$ for the second term. Taking $K$ sufficiently
+large fixes $d\le\kappa R$ and proves \eqref{eq:rfstep} for all
+large $R$. The proof uses only the i.i.d.\ field in $Q_{8L}$,
+and allows conditioning on all remaining disorder.
+
+\subsection{Endpoints}
+
+Take $\eta C_0 m\le1/2$ and combine \eqref{eq:rfstep} with
+\eqref{eq:rfmove} for $F$ supported outside $Q_{32L}$. Start with
+$V=\{0\}$, $a=1$, and use $a=L$ on every later step. If the support
+of $F$ is at distance at least $r$ from zero, take
+$k=\lfloor r/(100 C_1 L)\rfloor$, where $C_1\ge 2$ is large enough for
+the first separation condition of \cite[(14.19)]{Huang}. For
+$r\ge 200 C_1 L$ all steps are inside $B_0=Q_{\lfloor r/(2C_1)\rfloor}$.
+Condition on the fields outside $B_0$. For $F$ fixed given those
+fields, the estimate becomes
+\begin{equation}\label{eq:rfend}
+ \mathbb E D(F,\{0\})\le C\sqrt{A_L}\,2^{-k}
+             \max_{z\in Q_{24kL}}\mathbb E D(F,Q_L(z)).
+\end{equation}
+Here expectations may still be conditional. When $F=\sigma_x$,
+$|x|_\infty=r$, the final oscillation is bounded by $C\sqrt{A_L}$
+by the boundary comparison about $x$. This proves \eqref{eq:rfcov}.
+
+For the boundary estimate let $U=\partial Q_r$, let $h'$ agree with
+$h$ off $B_0$ and vanish on $B_0$, and use the two functions
+\[
+ F_+=\mathbf1_{U+}/\mu_{h'}(U+),\qquad
+ F_-=-\mathbf1_{U-}/\mu_{h'}(U-).
+\]
+Their denominators are fixed in \eqref{eq:rfend}. For either assignment
+the conditional probabilities given any configuration on $B_0$
+are the same under $h$ and $h'$. Their largest to smallest ratio
+is bounded by a constant by \cite[Corollary 14.7]{Huang}. Both
+unconditional probabilities and the probabilities given a pin on any
+terminal cube are mixtures of these numbers. Thus the last
+oscillations in \eqref{eq:rfend} are bounded by a constant. Also
+\[
+ |\mu_h(\sigma_0\mid U\pm)-\mu_h\sigma_0|
+  =\frac{\mu_{h'}(U\pm)}{\mu_h(U\pm)}
+       |C_h(\sigma_0,F_\pm)|\le C D(F_\pm,\{0\}).
+\]
+Combining the two signs proves \eqref{eq:rfbd} and completes the
+proof of Proposition~\ref{prop:rfmix}.
+
+
+
+\subsection{A block detecting both responses}\label{sec:rfpositivity}
+
+We give a lattice lower bound which avoids assuming that a continuum
+covariance is strictly positive. Use the weak-disorder hypotheses of
+Proposition~\ref{prop:rfmix} and the notation
+$Z=\sum_{i\in Q_d}\sigma_i/(|Q_d|\sqrt{A_d})$.
+
+\begin{lemma}\label{lem:rfpositive}
+For a sufficiently small \emph{fixed} $a>0$, with $d=\lfloor aR\rfloor$,
+both $\mathbb E C_h(Z,Z)$ and $\operatorname{Var}(\mu_h Z)$
+are bounded away from zero as $R\to\infty$. Here the second variance
+is over disorder.
+\end{lemma}
+
+\begin{proof}
+For a realization of the field, tilt by $\exp(tZ)$ and let $f_h(t)$
+be the new mean of $Z$. The pure variance $f_0'(0)$ is bounded below
+by $c>0$ by \eqref{eq:rfscale}. The arbitrary-field bound
+by the pure pair function \cite[Corollary 1.3]{DSS}
+implies $0\le f'_h(t)\le C$ for every $t$ and $h$. Integrating this
+second derivative bound on the log normalizer gives a uniform
+sub-Gaussian bound for the centred $Z$ at every tilt. In particular
+$|f_h''(t)|\le C$ by the centred third moment formula.
+
+For fixed $M\ge 4$ let $h'$ equal $h$ on $Q_{Md}$ and vanish elsewhere.
+Comparing the two boundary extremes at distance $(M-1)d$ for each
+spin of $Q_d$, with the tilt present, gives
+\[
+ |f_h(t)-f_{h'}(t)|\le C\sqrt{A_{Md}/A_d}\le C M^{-p_-/2}.
+\]
+Restore the fields of $h'$ from zero one at a time as in
+Lemma~\ref{lem:rfpatch}. For $|t|\le1$ each pre-restoration mean
+$m_i$ satisfies $\mathbb E|m_i|\le C\sqrt{A_d}$ by the free box
+argument there with $l=d$ and no pins. The covariance of $\sigma_i$
+with $Z$ is bounded by $C\sqrt{A_d}$ directly by the critical pair
+sum. Hence
+\[
+ |\mathbb E f_h(t)-f_0(t)|\le
+ C M^{-p_-/2}+C M^3\varepsilon^2\chi_d .
+\]
+Compare the derivatives at zero by a forward difference, choosing
+the step small first, $M$ large second and $a$ small last.
+By \eqref{eq:rfscale}, $\varepsilon^2\chi_d\le C a^{3-p_+}$
+for all large $R$. This proves the first assertion.
+
+Use the centred test $\psi$ of the proof of \eqref{eq:rfband} at
+each site, now with $F=Z$. The two means conditional on the spin
+at $i$ are independent of its field even when $Z$ includes that
+spin. Thus the same derivative formula holds with the difference
+of these means. Summing gives
+\[
+ c\varepsilon |Q_d|\sqrt{A_d}\,\mathbb E C_h(Z,Z)
+ \le \mathbb E\left[(\mu_h Z)\sum_{i\in Q_d}\psi(g_i)\right]
+ \le C\sqrt{|Q_d|\operatorname{Var}(\mu_h Z)} .
+\]
+The second assertion follows since $\varepsilon^2\chi_d$ has a
+positive lower bound for this fixed $a$.
+\end{proof}
+
+In particular the second bound and Cauchy--Schwarz give
+$\mathbb E(\mu_h\sigma_0)^2\ge c A_R$ by stationarity. Both
+covariance kernels are nonnegative, by spin association and by
+association of the product disorder law applied to increasing
+spin means. Each has sum over $Q_{2d}$ at least $c d^3 A_d$ by
+expanding the corresponding block variance. Their contributions
+from $Q_{\lambda d}$ are smaller than half this lower bound for
+$\lambda>0$ sufficiently small. Indeed for the first kernel use
+$\chi_{\lambda d}\le C\lambda^{3-p_+}\chi_d$ and for the second
+use the uniform $C A_R$ upper bound from the free box argument
+with $l=\lfloor R\rfloor$. This also gives a positive lower bound
+after weighting by $|x/R|^2$ and dividing the sums by $\chi_R$.
+
+
+
+\section{A quantitative interval without order}\label{sec:rfshift}
+
+\begin{proposition}\label{prop:rfshift}
+For the symmetric unit-variance disorder of Proposition~\ref{prop:rfmix},
+there exist $c>0$ and $\varepsilon_0>0$ such that if
+$0<\varepsilon<\varepsilon_0$ and
+$0\le\beta-\beta_c\le c\varepsilon^2$, the expected boundary influence
+decays exponentially with distance. The constants in the exponential
+estimate may depend on $\varepsilon$. This gives a lower bound on the
+shift, without identifying its exact exponent.
+\end{proposition}
+
+Together with \cite[Corollaries 1.6 and 1.8]{DSS} for $\beta<\beta_c$, this
+excludes order for all $0\le\beta\le\beta_c+c\varepsilon^2$.
+
+The idea is to keep all geometric ratios fixed after choosing the
+parameters of the critical argument. We show that every local comparison
+used in one step with $a=L$ persists when
+$(\beta-\beta_c)\chi_R$ is sufficiently small. This improves on comparing
+the full weights, which costs the volume of the step. All comparisons
+below are in finite boxes.
+
+\subsection{Two separate sources}
+
+Here is a useful form of the response inequality for a ferromagnetic
+graph $\mathcal G$ at zero field. Write $G_{\mathcal G}$ for its spin
+pair, extended by zero at a deleted vertex. For two distinct vertices
+$u,v$ and coupling $J_{ij}$,
+\begin{equation}\label{eq:rfghostremove}
+ 0\le\partial_{J_{ij}}G_{\mathcal G}(u,v)
+ \le \sum_{(x,y)=(i,j),(j,i)}
+       G_{\mathcal G-v}(u,x)G_{\mathcal G-u}(v,y).
+\end{equation}
+In the sum each factor has lost the \emph{other} marked vertex.
+To see this, the switching formula \cite[(5.9)]{Huang} expresses
+the derivative as the sum over the same orientations of
+\[
+ G_{\mathcal G}(u,x)\,
+ \mathbb E_{\mathcal G}^{ux,0}
+       G_{\mathcal G-C}(v,y),
+\]
+where $C$ is the component of $u$ in the sum of currents with sources
+$ux$ and empty, respectively. The mark is retained when $u=x$.
+The last factor is zero if $v\in C$, and otherwise at most
+$G_{\mathcal G-u}(v,y)$. For each fixed $C$ avoiding $v$, its mass
+including the prefactor is an internal weight times
+$(Z_{\mathcal G-C}/Z_{\mathcal G})^2$, since the two currents vanish
+across the cut. The same internal weight occurs after deleting $v$.
+The partition function ratio can only increase under this deletion.
+Indeed use normalized counting measure, isolate $v$ first and then
+restore its incident bonds. For a restored bond outside $C$ the log
+derivative of the ratio is the smaller graph's spin pair minus the
+larger graph's. It is nonpositive by Griffiths. For a bond incident
+to $C$ only the negative term occurs. Summing the resulting estimate
+over $C$ gives \eqref{eq:rfghostremove}.
+
+Fix a constant $M$ and consider a free subgraph of $Q_{MR}$, with
+ordinary bonds increased from $\beta_c$ to $\beta_c+s$. Put
+$\lambda=s\chi_R$ and suppose $\lambda$ is sufficiently small
+depending on $M$. We use subscripts $s,0$ for these two couplings.
+The pure free pair satisfies
+\begin{equation}\label{eq:rfpertpair}
+ 0\le G_s(x,y)-G_0(x,y)\le C_M\lambda A_R.
+\end{equation}
+Indeed at zero increment each row has squared norm at most
+$C_M R^3 A_R^2$ by \eqref{eq:rfsquares}, which uses $2p_+<3$.
+While the difference is
+bounded by $A_R$, this still holds with an enlarged constant.
+Cauchy--Schwarz in the response bound, summing oriented bonds of
+degree at most six, bounds the derivative by $C_M\chi_R A_R$.
+A first exit argument proves \eqref{eq:rfpertpair}. The estimate
+also applies with any smaller reference length in place of $R$
+when the subgraph fits in the corresponding box.
+
+Adjoin a ghost spin with nonnegative couplings, either on the
+boundary $S$ of a cube or on a cube $Q_d$ as a tilt $t Z_{Q_d}$
+with $d\asymp R$ and fixed $t\ge0$. Allow translates and infinite
+strengths on the shell by limits. Let $m_s(x)$ be the pair of the
+ghost with $x$ in this one-ghost graph. Then
+\begin{equation}\label{eq:rfpertghost}
+ 0\le m_s(x)-m_0(x)\le C\lambda\sqrt{A_R}.
+\end{equation}
+Constants here and below may depend on the fixed scale ratios and
+tilt, but are uniform in the pin strengths on the shells. In the
+tilt case $m_0\le C\sqrt{A_R}$ by integration of the critical
+pair bound. In the shell case
+$m_0(y)\le C\sqrt{A_{1\vee\operatorname{dist}(y,S)}}$
+by comparison with a plus boundary in a smaller cube around $y$,
+using Griffiths to enlarge the free graph if needed. For every
+$1\le r\le 4MR$,
+\[
+ \sum_{y\in Q_r(x)} m_0(y) \le C r^3\sqrt{A_r}.
+\]
+Indeed the layer within distance $l\le r$ of the six faces has at
+most $C(l+1)r^2$ such sites. Sum on dyadic layers using $p_+<2$.
+For the derivative of $m_s(x)$, \eqref{eq:rfghostremove} deletes the
+ghost from the pair containing $x$. The resulting bound is
+$\sum_{i\sim j}G_s(x,i)m_s(j)$ over oriented ordinary bonds.
+While $m_s-m_0\le\sqrt{A_R}$, dyadic summation about $x$ using
+\eqref{eq:rfpertpair} bounds it by
+\[
+ C\sum_{r\ {\rm dyadic},\,r\le 4MR} r^3 A_r^{3/2}
+       \le C\chi_R\sqrt{A_R},
+\]
+with a harmless enlargement at the last scale. Since $p_+<2$,
+another first exit argument proves \eqref{eq:rfpertghost}.
+
+Now attach two such ghosts on supports separated by at least $c' R$
+with $c'>0$ fixed. Write $\rho_s$ for their pair. The deletion
+in \eqref{eq:rfghostremove} gives a product of the two separate
+profiles. At either end of each ordinary edge, one of the two
+relevant profiles is at most $C\sqrt{A_R}$, since its source is
+distant or a bounded tilt. The other has sum $O(R^3\sqrt{A_R})$.
+Consequently
+\begin{equation}\label{eq:rfpertrho}
+ 0\le \rho_s-\rho_0\le C\lambda.
+\end{equation}
+For nested shells with a fixed relative gap, $\rho_0$ is bounded
+away from one by \cite[Corollary 14.7, (14.17)]{Huang} on the
+free graph. The same holds for an inner tilt by increasing its
+strength to infinity, since pinning the inner cube is equivalent
+for outer observations to pinning its boundary. Thus
+$\log((1+\rho_s)/(1-\rho_s))$ changes by at most $C\lambda$.
+
+\subsection{Local comparisons within the temperature interval}
+
+\begin{lemma}[Finite-graph odds]\label{lem:rfodds}
+Take any finite ferromagnetic Ising graph, disjoint nonempty sets
+$U,V$, arbitrary real fields and any additional pins outside these
+sets. Write $p(a,b)$ for the joint probabilities of assignments on
+$U,V$, respectively. Let $\rho$ be the correlation on the same
+graph with all fields and extra pins removed, between two ghosts
+pinning $U,V$ at infinite strength. Then
+\[
+ \left|\log\frac{p(a,b)p(a',b')}{p(a,b')p(a',b)}\right|
+       \le 4\log\frac{1+\rho}{1-\rho}.
+\]
+The same bound holds for the absolute log ratio of probabilities
+of the same assignment on $U$ under any two assignments on $V$.
+\end{lemma}
+
+\begin{proof}
+We give the finite-graph reduction of
+\cite[(14.12)--(14.13)]{Huang}. First take finite fields and
+finite positive attachment strengths. The marginal table of the
+ghost signs $x,y$ is proportional to $\exp(Jxy+vx+wy)$. Adding
+fields $-v,-w$ to these two signs preserves the log cross ratio
+$4J$ and makes their covariance $\tanh J$. By \cite[Corollary 1.3]{DSS}
+this is bounded above by their correlation with all fields removed.
+Take attachment strengths to infinity. The limiting table is
+proportional to the probabilities of constant assignments, giving
+an upper bound $4\operatorname{arctanh}\rho$ for their log cross
+ratio. For $b\ge b'$, the ratio $p(a,b)/p(a,b')$ is increasing in
+$a$, by changing one spin at a time and using monotonicity of
+conditional odds. Taking the two extremes in $a$ and then in $b$
+bounds the absolute log cross ratio by that for constant assignments.
+For incomparable $b,b'$ pass through all plus, at cost twice this
+bound. Extra pins follow by taking field limits. Summing the
+exponentiated inequalities over $a'$ gives the conditional version.
+The zero-field upper bound increases under enlargement of either
+set with the sets still disjoint, by Griffiths on ghost edges.
+\end{proof}
+
+Fix all size ratios. Only the scales in the proof with $a=L$ are
+needed, so the patch radii, $L$, and all their fixed enlargements
+are comparable to $R$. We take $\lambda$ sufficiently small after
+these choices. We work in a finite volume and permit arbitrary
+exterior fields.
+
+First, the bounds needed in \eqref{eq:rfshell} for $a=L$ and in
+\eqref{eq:rfmove} still hold, with at most a fixed enlargement of
+the constants. For the normalized indicator on $Q_L$ or $Q_{8L}$,
+use a local separating layer at radius $2L$ or $16L$ respectively.
+For the multiplier associated with $T$, use a layer at radius $L$
+about $z_T$, retaining earlier pins in the interior. As in the
+proof of \eqref{eq:rfnear}, it suffices to control log ratios of
+interior probabilities under different layer assignments. In the
+free graph through that layer, Lemma~\ref{lem:rfodds} bounds these
+costs by a fixed multiple of the log odds from the zero-field
+pair of pins on the inner cube and outer layer. We enlarge the
+inner set to the whole containing cube only after passing to
+the zero-field upper bound. For $\beta_c+s$ the comparison graph
+ends at the separating layer throughout. At the
+critical coupling the costs are bounded, and for $T$ they are
+$O(\sqrt{A_L/A_d})$ by \cite[Corollary 14.7]{Huang}. By
+\eqref{eq:rfpertrho} the extra error is at most $C\lambda$, which can
+be made smaller than $\sqrt{A_L/A_d}$ after fixing $L/d$.
+
+Second, in a cube of radius $l\le M R$ the range of the central
+spin mean under all boundary conditions is at most $C\sqrt{A_l}$,
+uniformly in signed fields and additional pins. Apply \cite{DSS}
+and \eqref{eq:rfpertghost} at reference length $l$ to the enclosing
+positive shell. Here $s\chi_l\le C_M\lambda$ and the shell is of
+unit relative radius. Inside a cube of radius $d$ buffered by a
+layer at distance comparable to $d$, the conditional pair covariance
+is at most $G(i-j)+C A_d$ by \cite{DSS} and \eqref{eq:rfpertpair}
+at length $d$. Removing the conditioning adds at most $C A_d$
+by the preceding range bound on both means. Thus the variance,
+tilt and free-box bounds in the proof of Lemma~\ref{lem:rfpatch}
+hold with uniform constants independent of the larger geometry.
+
+It remains to justify the local pin test with the fields erased
+on $HB$. Condition on $T=\partial(HB)$ and compare the inner all-plus
+pin on $B$ to the tilt $t Z_B$ with $t>0$ fixed. The tilt may be
+viewed as a field on $B$. As a function of the assignment to $T$,
+the likelihood ratio of the pin to the tilt is increasing, since
+it is proportional to the conditional probability of the pin
+under the tilted law. Hence the log oscillation is the difference
+between the all-plus and all-minus assignments to $T$. It is
+independent of all external weights. In the free graph up through
+$T$ it is exactly
+\[
+ \log\frac{1+\rho_s^{\rm pin}}{1-\rho_s^{\rm pin}}
+ -
+ \log\frac{1+\rho_s^{\rm tilt}}{1-\rho_s^{\rm tilt}},
+\]
+where the outer ghost pins $T$ and the inner ghost gives the
+indicated modification. This follows by summing at fixed ghost
+signs and using spin reversal. At criticality this difference is
+$O(t^{-\omega})$ for large $t$, by \cite[Theorem 15.2]{Huang}
+and the constant lower bound on the conditional tilt and pin
+densities from Corollary 14.7 there. Conditioning on $T$ removes
+the dependence on the critical graph outside. By \eqref{eq:rfpertrho}
+the log oscillation is therefore at most
+$C t^{-\omega}+C_t\lambda$ for the increased coupling. Spin
+reversal treats the negative pin. Normalization puts the two
+density ratios uniformly close to one, since the small oscillation
+persists after arbitrary common exterior reweighting.
+
+For clarity, this gives the version of \cite[(15.9)]{Huang} needed
+here as follows. Choose $t$ large, then $\lambda$ small. Replacing
+either pin by its tilt costs an arbitrarily small multiple of
+$D(F,HB)$ by conditioning $F$ on $T$. In the erased law
+$|\mu Z_B|\le C$ by the boundary range estimate and spin reversal
+inside the layer. The variance estimate at all tilt values gives
+uniform exponential moments of $Z_B$ at every fixed parameter.
+Truncate $\exp(\pm t Z_B)$ at a large constant $N$. Its discarded
+first moment is uniformly small and its original normalizer is
+bounded below by Jensen's inequality. In a covariance with $F$
+the cost is at most the discarded first moment times $D(F,B)$,
+by conditioning on $B$. The covariance with the truncated
+function is bounded in absolute value by $Nt C(F,Z_B)$, since
+adding or subtracting it from $Nt Z_B$ gives an increasing
+function. These estimates give the erased test with any specified
+small coefficient on $D(F,HB)$, and with constants independent of
+the chosen patch radius. The restoration proof of
+Lemma~\ref{lem:rfpatch} now applies unchanged.
+
+\begin{proof}[Proof of Proposition~\ref{prop:rfshift}]
+Choose the constants in \eqref{eq:rfcost} allowing the fixed
+enlargements just described. The constants for the pin test can
+be chosen before the patch radii, by using the comparison with
+reference length equal to the radius of each patch and then taking
+$s\chi_l$ sufficiently small. Choose $\gamma,J,\kappa,K$ as in
+that proof and finally decrease the upper bound on $\lambda$
+to meet the comparisons at these fixed ratios. We obtain
+\eqref{eq:rfstep} for $a=L$ with $\eta C_0m<1/2$, uniformly in
+finite volume. Apply the translated iteration and boundary
+interpolation from the fixed-law proof. Since
+$\varepsilon^2\chi_R$ is bounded, the resulting interval contains
+$0\le s\le c\varepsilon^2$ for a fixed $c>0$.
+\end{proof}
+
+
+
+\section{The continuum random-field measure}\label{sec:rfcontinuum}
+
+We work at $\beta_c$. Fix the pure normalization of
+\cite[(1.1)]{Huang}, so $b_R=R^3/s_R\asymp A_R^{-1/2}$.
+On the cell $C_i=R^{-1}(i+[0,1)^3)$ let
+\[
+ X_R=b_R\sigma_i,\qquad W_R=R^{3/2}g_i,\qquad
+ t_R=\varepsilon R^{3/2}/b_R\longrightarrow t\in[0,\infty).
+\]
+The $g_i$ are independent, symmetric with unit variance.
+Write $\mathcal H=H^{-2}_{\mathrm{loc}}(\mathbb R^3)$, with the
+topology given by smooth compact cutoffs, and give probability
+measures on $\mathcal H$ the weak topology. Let $\mathcal Q_R$ be
+the random law of $X_R$ under $\mu_h$ for $h_i=\varepsilon g_i$.
+Thus the disorder is sampled with its original product law.
+
+\begin{proposition}\label{prop:rfcontinuum}
+There is a measurable random probability measure $\mathcal Q_t(W)$
+on $\mathcal H$, determined by standard spatial white noise $W$ and
+the pure continuum spin law, such that
+\[
+ (W_R,\mathcal Q_R)\ \Longrightarrow\ (W,\mathcal Q_t(W))
+ \quad\text{in }\mathcal H\times\mathcal P(\mathcal H).
+\]
+The same conclusion holds jointly for finitely many strengths
+using the same disorder. In particular at $t=0$ the limiting spin
+law is the deterministic pure law.
+\end{proposition}
+
+\subsection{Disorder in a bounded region}
+For a bounded cube $B$ keep the field only on cells with $i/R\in B$.
+Write $B_R$ for their union, $\mu_0$ for the infinite-volume pure
+critical law and, for a spin observable $P$, put
+\[
+ Z_{R,B}(P)=\mu_0\!\left[P
+    \prod_{i/R\in B}(1+\sigma_i\tanh(\varepsilon g_i))\right].
+\]
+We abbreviate $Z_{R,B}(1)$ by $Z_{R,B}$. Dividing by it gives the
+quenched mean. The removed $\cosh$ factors cancel exactly. By
+symmetry the product has disorder mean one at each fixed spin
+configuration. This normalization needs no exponential moment.
+
+Let $\Phi$ have the limiting pure spin law of
+\cite[Theorem 1.1]{Huang}, independently of $W$. On $B$ consider
+the observation $Y=W+t\Phi$, taking $Y=W$ off $B$. Its values on
+test functions are defined by the mean-square extension for $\Phi$
+on bounded regions, using the locally integrable two-point kernel.
+Denote by $Z_B(P)(w)$ the density relative to white noise of the
+observation law weighted by $P(\Phi)$, and write $Z_B=Z_B(1)$.
+For polynomials of smooth compact spin tests these densities exist
+by \cite[Lemma 15.5]{Huang}, including tests outside $B$ by enlarging
+the observation box with precision zero. We retain $t$ in this
+notation implicitly.
+
+\begin{lemma}\label{lem:rfchaos}
+For any finite list of such polynomials and cubes, jointly with
+any finite list of smooth compact tests of $W_R$,
+\[
+           Z_{R,B}(P(X_R))\ \Longrightarrow\ Z_B(P)(W).
+\]
+This convergence holds for several limiting strengths and also for
+the bounded characteristic functions $P(X)=\exp(iX(f))$ with
+$f$ smooth, compactly supported and real.
+\end{lemma}
+
+\begin{proof}
+For a monomial of degree $m$, let
+\[
+ F_{R,j}^{P}(x_1,\ldots,x_j)
+   =\mu_0\left[P(X_R)\prod_{\ell=1}^j X_R(x_\ell)\right].
+\]
+On every fixed bounded cube containing the tests and windows these
+kernels converge strongly in $L^2$ for fixed $j$ to the corresponding
+continuum kernels $F_j^P$. Also for $j+m\ge1$,
+\begin{equation}\label{eq:rfker}
+ \|F_{R,j}^{P}\|_2
+       \le C_P\big(C (j+m)^{1/2-\zeta}\big)^{j+m}
+\end{equation}
+for some $\zeta>0$. These are the kernel estimates of
+\cite[(15.14) and proof of Lemma 15.5]{Huang}, integrating the
+last $m$ slots against the tests by Cauchy--Schwarz. At distinct
+points the cell convention changes nearest-site rounding by a
+bounded lattice distance, allowed by \cite[\S3.4, p.~21]{Huang}.
+The same bounds work for real $R$: the cell pair bound
+$C|x-y|^{-p_+}$ and the cube partition in the proof of (15.13)
+there use integer parts of lengths, with constants unchanged up
+to bounded factors. Equivalently the real-scale kernels follow
+by dilating those at $\lfloor R\rfloor$ and multiplying each
+insertion by $b_R/b_{\lfloor R\rfloor}\to1$. Indeed $s_R$ is
+increasing since the weights $\exp(-|z|^2/R^2)$ are nondecreasing
+in $R$ and all pure pairs are nonnegative. Comparison
+at fixed ratios approaching one gives this limit by
+\cite[Theorem 1.1]{Huang} applied to the Gaussian normalizing test.
+Dilation is strongly continuous on $L^2$ on restricting from a
+slightly larger cube.
+
+Put $U_i=\tanh(\varepsilon g_i)/\varepsilon$, using $g_i$ when
+$\varepsilon=0$. They are centred, have second moment at most one,
+and $U_i-g_i\to0$ in $L^2$ by dominated convergence. Expanding
+the product, the term of degree $j$ is
+\begin{equation}\label{eq:rfmulti}
+ \frac{t_R^j}{j!}\!
+ \sum_{\substack{i_1,\ldots,i_j\ \mathrm{distinct}\\ i_\ell/R\in B}}
+ F_{R,j}^{P}(i_1/R,\ldots,i_j/R)
+       \prod_{\ell=1}^j R^{-3/2}U_{i_\ell}.
+\end{equation}
+The $j=0$ term is the pure mean. Different unordered sets of
+indices give orthogonal random variables. Thus the squared $L^2$
+norm is at most $t_R^{2j}\|F_{R,j}^{P}\|_2^2/j!$, summable uniformly
+in the tail by \eqref{eq:rfker}.
+
+For fixed $j$, multiplying by $\mathbf1_{B_R^j}$ and deleting tuples
+with repeated cells preserves strong convergence to
+$\mathbf1_{B^j} F_j^P$. Indeed the indicators converge almost
+everywhere off the diagonals and the boundary. Approximate the
+limiting symmetric kernel in $L^2$ by symmetrized products of
+indicators of mutually disjoint boxes, using a fine box partition
+and dropping its diagonal blocks. Their lattice versions, selecting
+cells by their lower corners, converge in the same norm. The
+orthogonality bound controls the approximation error uniformly
+in the limit. On such products the sum factors into block sums.
+Replacing $U_i$ by $g_i$ in each block sum costs $o(1)$ in $L^2$.
+The ordinary central limit theorem on a common finite refinement
+gives the joint white-noise integrals, also with the tests of $W_R$
+by step approximation. Thus \eqref{eq:rfmulti} converges to
+\[
+ \frac{t^j}{j!}\, I_j(\mathbf1_{B^j}F_j^P),
+\]
+where the multiple Wiener integral is normalized by
+$\mathbb E|I_j(K)|^2=j!\|K\|_2^2$ for symmetric $K$. Its sum is
+exactly the weighted density evaluated at the reference noise, by
+the Hermite expansion in \cite[Lemma 15.5]{Huang}.
+
+Finally approximate $\exp(iX(f))$ by Taylor polynomials. For any
+such approximation the disorder $L^1$ error in the numerator is
+at most the pure $L^1$ error by positivity and the mean-one
+property. The same estimate holds for the limiting densities by
+conditional expectation. Pure Gaussian moment bounds for $X(f)$,
+uniform in the mesh by Wick domination and \eqref{eq:rfscale},
+make the Taylor remainders tend to zero. This proves the lemma.
+\end{proof}
+
+\subsection{The reference-noise denominator}
+
+The law of the observation weights white noise by $Z_B$. Our
+disorder law instead evaluates the posterior at unweighted white
+noise. We verify that
+\begin{equation}\label{eq:rfpositiveZ}
+                 Z_B(W)>0\qquad\text{almost surely}.
+\end{equation}
+For the Gaussian approximation in \cite[Lemma 15.5]{Huang}, take
+\[
+ D_R(w)=\mu_0\exp\left(t w(\mathbf1_B X_R)
+              -\tfrac12 t^2\|\mathbf1_B X_R\|_2^2\right).
+\]
+These are the exact Gaussian shift densities, with partial cells
+allowed, and converge to $Z_B(W)$ in $L^2$ under white noise.
+Cauchy--Schwarz in the spin measure gives
+$D_R(W+u)^2\le D_R(W)D_R(W+2u)$ for each deterministic
+$u\in L^2(B)$, where addition acts by the $L^2$ pairing.
+The Cameron--Martin formula implies convergence in probability
+also at each of these translates. Passing to the limit, the zero
+set of $Z_B$ is invariant modulo null sets under translation by
+$u$ and by $-u$. To see the zero-one conclusion directly, let $A$
+be that event. Its probability under every such translate equals
+its original probability. Thus $\mathbf1_A-\Pr(A)$ is orthogonal
+to all Gaussian exponential densities on $B$, which are total by
+finite-dimensional Gaussian uniqueness and projection onto
+increasing finite collections of coordinates. Since $Z_B$ depends
+only on the noise on $B$ and has mean one, \eqref{eq:rfpositiveZ}
+follows. Consequently the ratios $Z_B(P)/Z_B$ specify the posterior
+means also almost everywhere for the reference noise. They are
+the joint limits of the corresponding quenched means by
+Lemma~\ref{lem:rfchaos}.
+
+\subsection{Tightness and removal of the disorder cutoff}
+
+For fields present on any deterministic set of sites, including
+the whole lattice, we have
+\begin{equation}\label{eq:rfmean2}
+               \sup_i\mathbb E(\mu_h\sigma_i)^2\le C A_R .
+\end{equation}
+Indeed the free box argument in Lemma~\ref{lem:rfpatch} at
+$l=\lfloor R\rfloor$ bounds the squared error from the boundary
+by $C A_R$ and the free-box second moment by
+$C\varepsilon^2 R^3 A_R^2$. Here $\varepsilon^2\chi_R=O(1)$.
+Thus for bounded tests supported on a fixed compact set $K$,
+\[
+ \mathbb E\,\mu_h |X_R(f)|^2\le C_K\|f\|_\infty^2 .
+\]
+For the thermal covariance term use the bound by $G$ summed
+over this region, and for the mean term use
+\eqref{eq:rfmean2} and Cauchy--Schwarz. The corresponding bound for
+$W_R$ follows from independence and cell averaging.
+
+These estimates imply tightness of the noise laws and the
+disorder averages of the spin laws on $\mathcal H$. Indeed,
+multiply by a smooth cutoff and take Fourier series in a larger
+cube. Each coefficient has bounded second moment, so the expected
+squared $H^{-s}$ norm on this torus is bounded for $3/2<s<2$.
+Bounded balls in that norm are relatively compact in $H^{-2}$
+by cutting off the high frequencies. Use a countable exhaustion
+and summable probabilities of failure. This realizes the local
+space as a Polish space using compatible cutoffs, with each larger
+cutoff one on the support of the previous one. Tightness of the
+averages gives tightness of the random probability measures:
+for $\eta>0$ take compact sets $K_j$ with expected outside
+mass at most $\eta 2^{-2j}$ for $j\ge1$. Except with probability
+at most $\eta$ the random measure gives each $K_j$ outside
+mass at most $2^{-j}$. This family is relatively compact by
+Prokhorov's theorem.
+
+Write $\mathcal Q_{R,B}$ for the law with disorder only in $B$.
+For fixed cubes, every joint limit with the noise is determined by
+the ratios just proved. More precisely, take a countable rational
+linear space of smooth compact tests dense on an exhaustion in
+the smooth test function topology. The characteristic functions
+on this set determine probability measures on $\mathcal H$,
+since the tests separate points, generate the Borel sigma field
+and determine every finite-dimensional distribution by continuity.
+These evaluations are continuous on $\mathcal P(\mathcal H)$
+and the resulting injective map has a measurable inverse on its
+image by the Borel isomorphism theorem. Evaluations of the noise
+on a corresponding countable set determine it as well. Hence any
+joint limit is the same measurable function of $W$ in its measure
+coordinate, namely the posterior law evaluated at $W$. This
+holds simultaneously for a countable sequence of cutoffs.
+
+For the passage to infinite volume, use $B=[-M,M]^3$ and put the
+support of $f$ in its concentric half cube. Conditional on the spins
+on a layer just inside the cutoff, the interior specifications
+coincide. Couple their restrictions between the two extreme
+boundary laws by monotonicity. The boundary comparison gives
+\begin{equation}\label{eq:rfcutoff}
+ \left|\int e^{iX(f)}\,d(\mathcal Q_R-\mathcal Q_{R,B})(X)\right|
+ \le C b_R\|f\|_1\sqrt{A_{MR}}\le C\|f\|_1 M^{-p_-/2}
+\end{equation}
+for large $R$, uniformly in the exterior. Here the first bound
+uses the mismatch probability at each spin, summed against the
+absolute cell integrals of $f$. Couple two arbitrary boundary
+assignments, for instance, by the same monotone heat-bath updates
+as the two extremes in the finite interior.
+
+Along any subsequence take a further joint limit of the full law,
+the noise and all integer cutoffs by tightness. The closed
+inequality \eqref{eq:rfcutoff} passes to this limit simultaneously
+for the countable tests. Thus each characteristic function of
+the full limiting law on this list is the almost sure limit of
+the corresponding posterior characteristic functions computed
+at the same $W$. This proves uniqueness, measurability and the
+asserted joint convergence in Proposition~\ref{prop:rfcontinuum}.
+
+
+
+\section{Universal scaling amplitudes, local overlap, and singular pressure}\label{sec:amplitudes}
+
+Throughout this section we work at the pure critical coupling $\beta = \beta_c$
+with i.i.d.\ random magnetic fields $h_i = \varepsilon g_i$, where $g_i$ is a
+symmetric real random variable with $\mathbb E[g_i^2] = 1$. Following
+\cite[(1.1)]{Huang}, \cite[\S 2]{Magnetic}, and Section~\ref{sec:rfcontinuum},
+for $R \ge 1$ set
+\[
+ \mathfrak g(x) = e^{-|x|^2}, \qquad
+ s_R^2 = \operatorname{Var}_0\!\Big(\sum_{z\in\mathbb Z^3} \mathfrak g(z/R)\sigma_z\Big),
+ \qquad
+ b_R = \frac{R^3}{s_R},
+\]
+and let $X_R$ be the piecewise-constant field equal to $b_R\sigma_i$ on each
+cell $C_i = R^{-1}(i+[0,1)^3)$, so that for $f\in C_c^\infty(\mathbb R^3)$,
+\[
+ X_R(f) = \int_{\mathbb R^3} X_R(x) f(x)\,dx
+        = s_R^{-1}\sum_{i\in\mathbb Z^3} \bar f_R(i)\,\sigma_i,
+ \qquad
+ \bar f_R(i) := R^3\int_{C_i} f(x)\,dx.
+\]
+By \cite[Theorem~1.1]{Huang} and \cite[\S 2]{Magnetic}, $s_R \asymp R^3\sqrt{A_R}$,
+$b_R^{-2} \asymp A_R$, and $\chi_R \asymp R^3 A_R \asymp s_R^2/R^3$, with regular
+variation
+\begin{equation}\label{eq:amp-rv}
+ \frac{s_{aR}}{s_R} \longrightarrow a^{3-\Delta}, \qquad
+ \frac{b_{aR}}{b_R} \longrightarrow a^{\Delta}
+ \qquad (a > 0,\ R \to \infty),
+\end{equation}
+where $\frac12 < \Delta < \frac34$ is the critical spin dimension. For each
+$R \ge 1$ we tie the disorder amplitude to $R$ by
+\begin{equation}\label{eq:amp-eps}
+ \varepsilon = \varepsilon(R) := \frac{b_R}{R^{3/2}} = \frac{R^{3/2}}{s_R},
+\end{equation}
+so that $\varepsilon^2 = b_R^2/R^3 = R^3/s_R^2 \asymp \chi_R^{-1}$. Since $R \mapsto s_R^2$ is continuous and positive on $[1,\infty)$ and
+$\varepsilon(R) \to 0$ as $R\to\infty$, every sufficiently small $\varepsilon > 0$
+admits a scale $R = R(\varepsilon) \ge 1$ solving \eqref{eq:amp-eps}. By the
+power bounds \eqref{eq:rfscale} on $\chi_R \asymp \varepsilon^{-2}$, for each
+fixed $\lambda > 0$ the ratio $R(\lambda\varepsilon)/R(\varepsilon)$ stays in a
+compact subinterval of $(0,\infty)$ for small $\varepsilon$; along any
+convergent subsequence with limit $a > 0$, monotonicity of $s_R$ (since
+$\mathfrak g(z/R) = e^{-|z|^2/R^2}$ is increasing in $R$ and $G\ge 0$) and
+\eqref{eq:amp-rv} squeeze $s_{R(\lambda\varepsilon)}/s_{R(\varepsilon)} \to
+a^{3-\Delta}$, forcing $\lambda = a^{\Delta - 3/2}$ and hence
+\begin{equation}\label{eq:amp-R-rv}
+ \frac{R(\lambda\varepsilon)}{R(\varepsilon)}
+ \longrightarrow \lambda^{-\frac{2}{3-2\Delta}}
+ \qquad (\lambda > 0,\ \varepsilon \downarrow 0).
+\end{equation}
+In particular $R(\varepsilon) = \varepsilon^{-2/(3-2\Delta)+o(1)}$.
+
+We study the two infinite-volume correlation kernels
+\[
+ K_R^{\mathrm{conn}}(x) := \mathbb E\big[C_h(\sigma_0,\sigma_x)\big],
+ \qquad
+ K_R^{\mathrm{disc}}(x) := \mathbb E\big[\mu_h(\sigma_0)\mu_h(\sigma_x)\big],
+\]
+their integrated susceptibilities and second moments
+\[
+ \chi_R^{\mathrm{conn}} := \sum_{x\in\mathbb Z^3} K_R^{\mathrm{conn}}(x),
+ \qquad
+ \chi_R^{\mathrm{disc}} := \sum_{x\in\mathbb Z^3} K_R^{\mathrm{disc}}(x),
+\]
+\[
+ M_R^{\mathrm{conn}} := \sum_{x\in\mathbb Z^3} |x|^2 K_R^{\mathrm{conn}}(x),
+ \qquad
+ M_R^{\mathrm{disc}} := \sum_{x\in\mathbb Z^3} |x|^2 K_R^{\mathrm{disc}}(x),
+\]
+the associated second-moment correlation lengths
+\[
+ \xi_{2,R}^{\mathrm{conn}}
+ := \Big(\frac{M_R^{\mathrm{conn}}}{6\,\chi_R^{\mathrm{conn}}}\Big)^{1/2},
+ \qquad
+ \xi_{2,R}^{\mathrm{disc}}
+ := \Big(\frac{M_R^{\mathrm{disc}}}{6\,\chi_R^{\mathrm{disc}}}\Big)^{1/2},
+\]
+the local overlap $q_R := \mathbb E[\mu_h(\sigma_0)^2]$, and the infinite-volume
+quenched pressure per site (taken along growing cubes $Q_N \uparrow \mathbb Z^3$,
+whose limit exists by subadditivity up to surface-bond cost $O(\beta_c N^2)$
+since $\mathbb E|g_1| < \infty$)
+\[
+ p(\varepsilon)
+ := \lim_{N\to\infty}
+    \frac{1}{|Q_N|}\,\mathbb E\log Z_{Q_N}(\beta_c, \varepsilon g),
+ \qquad
+ Z_V(\beta_c, h)
+ := \sum_{\sigma\in\{\pm 1\}^V}
+    \exp\!\Big(\beta_c\sum_{\{u,v\}\subset V,\,u\sim v}\sigma_u\sigma_v
+    + \sum_{i\in V} h_i\sigma_i\Big).
+\]
+Both kernels are nonnegative: $K_R^{\mathrm{conn}}(x)\ge 0$ by spin association
+and $K_R^{\mathrm{disc}}(x)\ge 0$ by association of the product disorder law
+applied to the increasing functions $h\mapsto\mu_h(\sigma_0)$ and
+$h\mapsto\mu_h(\sigma_x)$ (with $\mathbb E[\mu_h(\sigma_x)]=0$ by joint spin-flip
+and field symmetry).
+
+\subsection{Uniform \texorpdfstring{$L^2$}{L2} integrability and disconnected exponential decay}
+
+We first record a general martingale criterion that gives $L^2$ uniform
+integrability using only the second moment of $g$, without assuming fourth or
+exponential moments.
+
+\begin{lemma}[$L^2$ uniform integrability via Doob truncation]\label{lem:doob-ui}
+Let $(g_i)_{i=1}^m$ be i.i.d.\ real random variables with $\mathbb E[g_1^2] = 1$,
+and let $Y = Y(g_1,\dots,g_m)$ be a measurable function with $\mathbb E[Y] = 0$.
+Suppose there exist deterministic constants $c_1,\dots,c_m \ge 0$ such that
+changing $g_i$ to any $g_i'\in\mathbb R$ with all other coordinates fixed changes
+$Y$ by at most $c_i |g_i - g_i'|$. Set $S^2 := \sum_{i=1}^m c_i^2$. Then
+$\mathbb E[Y^2] \le 4 S^2$, and for every $A, K > 0$,
+\begin{equation}\label{eq:doob-ui}
+ \mathbb E\big[Y^2\,\mathbf 1_{|Y|>A}\big]
+ \le \frac{C S^3 (K+1)^2}{A}
+   + 2 S^2\,\mathbb E\big[(|g_1|+1)^2\,\mathbf 1_{|g_1|>K}\big],
+\end{equation}
+where $C > 0$ is an absolute constant. In particular, any family of such
+variables with uniformly bounded $S$ and identical distribution of $g_1$ has
+uniformly integrable squares.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal F_i = \sigma(g_1,\dots,g_i)$ with $\mathcal F_0$ trivial, and write
+$Y = \sum_{i=1}^m \Delta_i$ for the Doob martingale differences
+$\Delta_i = \mathbb E[Y\mid\mathcal F_i] - \mathbb E[Y\mid\mathcal F_{i-1}]$.
+Representing $\mathbb E[Y\mid\mathcal F_{i-1}]$ by replacing $g_i$ with an
+independent copy $g_i'$ and integrating over $g_i'$ and $(g_j)_{j>i}$ gives the
+pointwise bound
+\[
+ |\Delta_i| \le c_i\big(|g_i| + \mathbb E|g_1|\big) \le c_i(|g_i| + 1),
+\]
+using $\mathbb E|g_1| \le (\mathbb E[g_1^2])^{1/2} = 1$. Orthogonality of
+martingale differences yields $\mathbb E[Y^2] = \sum_{i=1}^m \mathbb E[\Delta_i^2]
+\le \sum_{i=1}^m c_i^2 \mathbb E[(|g_1|+1)^2] \le 4 S^2$.
+
+Fix $K > 0$ and decompose $\Delta_i = U_i + V_i$, where
+\[
+ U_i := \Delta_i\mathbf 1_{|g_i|\le K}
+      - \mathbb E[\Delta_i\mathbf 1_{|g_i|\le K}\mid\mathcal F_{i-1}],
+ \qquad
+ V_i := \Delta_i\mathbf 1_{|g_i|>K}
+      - \mathbb E[\Delta_i\mathbf 1_{|g_i|>K}\mid\mathcal F_{i-1}].
+\]
+Since $\mathbb E[\Delta_i\mid\mathcal F_{i-1}] = 0$, we have $Y = U + V$ with
+$U = \sum_{i=1}^m U_i$ and $V = \sum_{i=1}^m V_i$. Both $(U_i)$ and $(V_i)$ are
+martingale difference sequences. For $U_i$ we have the deterministic bound
+$|U_i| \le 2 c_i (K+1)$, so the Azuma--Hoeffding inequality gives
+$\mathbb P(|U| \ge t) \le 2\exp(-t^2/(8 S^2 (K+1)^2))$ for all $t > 0$, whence
+$\mathbb E[U^4] \le C_0 S^4 (K+1)^4$ for an absolute constant $C_0$. For $V$,
+orthogonality and conditional-variance contraction give
+\[
+ \mathbb E[V^2]
+ = \sum_{i=1}^m \mathbb E[V_i^2]
+ \le \sum_{i=1}^m \mathbb E[\Delta_i^2 \mathbf 1_{|g_i|>K}]
+ \le S^2\,\mathbb E\big[(|g_1|+1)^2\,\mathbf 1_{|g_1|>K}\big].
+\]
+Finally, since $Y^2 \le 2U^2 + 2V^2$, Cauchy--Schwarz and Markov's inequality
+yield
+\[
+ \mathbb E\big[Y^2\mathbf 1_{|Y|>A}\big]
+ \le 2\big(\mathbb E[U^4]\big)^{1/2}\mathbb P(|Y|>A)^{1/2} + 2\mathbb E[V^2]
+ \le \frac{2\sqrt{C_0}\,S^2(K+1)^2\,(\mathbb E[Y^2])^{1/2}}{A} + 2\mathbb E[V^2],
+\]
+which gives \eqref{eq:doob-ui}. Given any $\delta > 0$, choosing $K$ large first
+(using $g_1\in L^2$) and then $A$ large makes the right-hand side smaller than
+$\delta$ uniformly over all $Y$ with $S$ bounded.
+\end{proof}
+
+\begin{lemma}[Uniform bounds and exponential decay of $K_R^{\mathrm{disc}}$]\label{lem:disc-decay}
+Under the scaling \eqref{eq:amp-eps}, for every symmetric unit-variance i.i.d.\
+field law and all sufficiently large $R$:
+\begin{enumerate}
+\item For every finite test function $f\in C_c^\infty(\mathbb R^3)$, the squares
+$\mu_h(X_R(f))^2$ are uniformly integrable in $R$, and the squares
+$(b_R\mu_h(\sigma_0))^2$ are uniformly integrable in $R$. Moreover,
+$0 \le K_R^{\mathrm{disc}}(x) \le q_R \le C A_R$ for all $x\in\mathbb Z^3$.
+\item There exist constants $c, C > 0$ depending only on the law of $g_1$ such
+that for every $x\in\mathbb Z^3$ with $|x|_\infty = r \ge C R$,
+\begin{equation}\label{eq:disc-exp}
+ 0 \le K_R^{\mathrm{disc}}(x) \le C A_R\, e^{-c r / R}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part (1), consider first $b_R\mu_h(\sigma_0)$. Let $\tilde\mu$ denote the
+critical spin law on the finite cube $Q_R$ with free boundary conditions and the
+same interior fields $h|_{Q_R}$. By \cite[Theorem~1.1]{DSS} and
+\cite[Theorem~14.4]{Huang},
+\begin{equation}\label{eq:free-onearm}
+ \big|\mu_h(\sigma_0) - \tilde\mu(\sigma_0)\big|
+ \le D(\sigma_0,\partial Q_R) \le C\sqrt{A_R}
+\end{equation}
+deterministically for every realization $h$, so
+$|b_R\mu_h(\sigma_0) - b_R\tilde\mu(\sigma_0)| \le C$. On the free cube $Q_R$,
+the variable $Y_R := b_R\tilde\mu(\sigma_0)$ satisfies $\mathbb E[Y_R] = 0$ by
+symmetry, and for each $i\in Q_R$ its derivative with respect to $g_i$ satisfies
+\[
+ \left|\frac{\partial Y_R}{\partial g_i}\right|
+ = \varepsilon b_R\, C_{\tilde\mu}(\sigma_0,\sigma_i)
+ \le \varepsilon b_R G(i) =: c_i
+\]
+by \cite[Corollary~1.3]{DSS}. By \eqref{eq:rfscale} and \eqref{eq:amp-eps},
+\[
+ \sum_{i\in Q_R} c_i^2
+ = \varepsilon^2 b_R^2 \sum_{i\in Q_R} G(i)^2
+ \le C\varepsilon^2 b_R^2 R^3 A_R^2
+ \le C'(\varepsilon^2\chi_R)(b_R^2 A_R) \le C''.
+\]
+Lemma~\ref{lem:doob-ui} therefore shows that $Y_R^2$ is uniformly integrable in
+$R$ with $\mathbb E[Y_R^2] \le C$. Adding the deterministic $O(1)$ boundary
+difference yields uniform integrability of $(b_R\mu_h(\sigma_0))^2$ and
+$q_R = \mathbb E[\mu_h(\sigma_0)^2] \le C A_R$. By Cauchy--Schwarz and
+translation invariance, $K_R^{\mathrm{disc}}(x) \le q_R \le C A_R$ for every
+$x\in\mathbb Z^3$.
+
+For a smooth test $f$ supported in $[-M,M]^3$, compare $\mu_h(X_R(f))$
+with $\tilde Y_R := \tilde\mu_{2MR}(X_R(f))$ in the free cube $Q_{2MR}$. For
+$R\ge 1$, every cell $C_i$ meeting $[-M,M]^3$ satisfies $i\in Q_{MR+1}$. At each
+$z\in Q_{MR+1}$, \cite[Theorem~1.1]{DSS} and \cite[Theorem~14.4]{Huang} give
+$|\mu_h(\sigma_z)-\tilde\mu_{2MR}(\sigma_z)| \le C\sqrt{A_{MR}}$, so the
+difference has absolute value at most
+$C\|f\|_\infty s_R^{-1} (MR)^3\sqrt{A_{MR}} \le C_{f,M}$. For each $i\in Q_{2MR}$,
+\cite[Corollary~1.3]{DSS} yields
+\[
+ \left|\frac{\partial \tilde Y_R}{\partial g_i}\right|
+ \le \varepsilon s_R^{-1}\sum_{z\in Q_{MR+1}} |\bar f_R(z)|\, G(z-i)
+ \le C_{f,M}\,\varepsilon\,\frac{\chi_R}{s_R}
+ \le C'_{f,M}\,\varepsilon\sqrt{A_R} =: \tilde c_i,
+\]
+so $\sum_{i\in Q_{2MR}} \tilde c_i^2 \le C''_{f,M}\,\varepsilon^2 R^3 A_R \le
+C'''_{f,M}$. Lemma~\ref{lem:doob-ui} gives uniform integrability of
+$\mu_h(X_R(f))^2$.
+
+For part (2), let $|x|_\infty = r \ge 4 C_0 R$ with $C_0 R \ge 3$, where $C_0$
+is the constant in Proposition~\ref{prop:rfmix}, and set
+$r_0 = \lfloor r/3 \rfloor \ge C_0 R$. Let
+$\tilde m_0$ and $\tilde m_x$ be the central spin expectations in the disjoint
+free cubes $Q_{r_0}(0)$ and $Q_{r_0}(x)$, respectively, using the restriction of
+$h$ to each cube. By disjointness and symmetry, $\tilde m_0$ and $\tilde m_x$
+are independent and centered, so $\mathbb E[\tilde m_0\tilde m_x] = 0$. Write
+$m_0 = \mu_h(\sigma_0)$, $m_x = \mu_h(\sigma_x)$, $\delta_0 = m_0 - \tilde m_0$,
+and $\delta_x = m_x - \tilde m_x$. Then
+\[
+ K_R^{\mathrm{disc}}(x)
+ = \mathbb E[\delta_0\tilde m_x]
+ + \mathbb E[\tilde m_0\delta_x]
+ + \mathbb E[\delta_0\delta_x].
+\]
+Comparing $\tilde m_0$ with the free cube $Q_R(0)$ as in \eqref{eq:free-onearm}
+gives $\mathbb E[\tilde m_0^2] = \mathbb E[\tilde m_x^2] \le C A_R$. Moreover,
+$|\delta_0| \le D(\sigma_0,\partial Q_{r_0}(0))$, which is deterministically at
+most $C\sqrt{A_{r_0}} \le C\sqrt{A_R}$ by \cite[Theorem~1.1]{DSS} and
+\cite[Theorem~14.4]{Huang}, and has expectation at most
+$C\sqrt{A_R}\,e^{-c_0 r_0/R}$ by \eqref{eq:rfbd}. Multiplying the deterministic
+and expected bounds yields
+\[
+ \mathbb E[\delta_0^2]
+ \le C\sqrt{A_R}\,\mathbb E[|\delta_0|]
+ \le C' A_R\, e^{-c_0 r_0 / R},
+\]
+and identically for $\delta_x$. Applying Cauchy--Schwarz to each of the three
+terms in $K_R^{\mathrm{disc}}(x)$ proves \eqref{eq:disc-exp} with $c = c_0/6$.
+\end{proof}
+
+\subsection{Susceptibilities and second-moment correlation lengths}
+
+Let $(W,\mathcal Q_1(W))$ denote the universal infinite-volume three-dimensional
+continuum random-field Ising model constructed at $t=1$ in
+Proposition~\ref{prop:rfcontinuum}, where $W$ is standard white noise on
+$\mathbb R^3$ and $\mathcal Q_1(W)$ is the random Gibbs law on
+$\mathcal H = H^{-2}_{\mathrm{loc}}(\mathbb R^3)$. We first upgrade the weak
+convergence $\mathcal Q_R \Rightarrow \mathcal Q_1(W)$ in $\mathcal P(\mathcal H)$
+to convergence in law of quenched means and thermal covariances of smooth
+compact tests.
+
+\begin{lemma}[Convergence of quenched means and covariances]\label{lem:weak-to-cov}
+For any $f,\tilde f\in C_c^\infty(\mathbb R^3)$, under \eqref{eq:amp-eps},
+\begin{align*}
+ \big(\mu_h(X_R(f)),\,\mu_h(X_R(\tilde f)),\,&C_h(X_R(f),X_R(\tilde f))\big) \\
+ &\Longrightarrow
+ \big(\mathcal Q_1(W)(\Phi(f)),\,\mathcal Q_1(W)(\Phi(\tilde f)),\,
+      \operatorname{Cov}_{\mathcal Q_1(W)}(\Phi(f),\Phi(\tilde f))\big)
+\end{align*}
+jointly in law as $R\to\infty$.
+\end{lemma}
+
+\begin{proof}
+For each $M > 0$ let $\tau_M(u) := (-M)\vee (u\wedge M)$ be the continuous
+bounded truncation. For fixed $f\in C_c^\infty(\mathbb R^3)$, the evaluation
+$X\mapsto X(f)$ is continuous on $\mathcal H$, so
+$\nu\mapsto\nu(\tau_M(X(f)))$ is continuous and bounded on $\mathcal P(\mathcal H)$.
+By Section~\ref{sec:rfcontinuum}, $\mathbb E\mu_h[X_R(f)^2]\le C_f$ uniformly in
+$R$, and by Fatou's lemma $\mathbb E\mathcal Q_1(W)[\Phi(f)^2]\le C_f$. Hence
+\[
+ \mathbb E\big|\mu_h(X_R(f)) - \mu_h(\tau_M(X_R(f)))\big|
+ \le \mathbb E\mu_h\big[|X_R(f)|\mathbf 1_{|X_R(f)|>M}\big]
+ \le \frac{C_f}{M}
+\]
+uniformly in $R$, with the same bound for $\mathcal Q_1(W)$. Letting $M\to\infty$
+gives joint convergence in law of $(\mathcal Q_R,\mu_h(X_R(f)),\mu_h(X_R(\tilde f)))$
+to $(\mathcal Q_1(W),\mathcal Q_1(W)(\Phi(f)),\mathcal Q_1(W)(\Phi(\tilde f)))$.
+
+For the thermal covariance, fix any field realization $h$ and tilt $\mu_h$ by
+$\exp(u X_R(f))$ for $u\in\mathbb R$, which adds the deterministic field
+$u f_R(i) := u\,\bar f_R(i)/s_R$ at each site $i$. By \cite[Corollary~1.3]{DSS},
+the second derivative of $\log\mu_h[\exp(u X_R(f))]$ is bounded uniformly in
+$u\in\mathbb R$ and $h$ by
+\[
+ C_{h+u f_R}(X_R(f),X_R(f))
+ \le s_R^{-2}\sum_{x,y\in\mathbb Z^3}|\bar f_R(x)|\,|\bar f_R(y)|\,G(x-y)
+ \le C_f.
+\]
+Integrating twice in $u$ shows that $U_R := X_R(f) - \mu_h(X_R(f))$ satisfies
+the deterministic sub-Gaussian bound
+$\mu_h[\exp(u U_R)] \le \exp(\tfrac12 C_f u^2)$ for all $u\in\mathbb R$,
+uniformly in $h$ and $R$; the same bound holds for
+$\tilde U_R := X_R(\tilde f) - \mu_h(X_R(\tilde f))$. For each rational
+$u\in\mathbb Q$, $(a,\nu)\mapsto\int \exp(u(X(f)-a))\,d\nu(X)$ is lower
+semicontinuous on $\mathbb R\times\mathcal P(\mathcal H)$ as a supremum of
+bounded continuous truncations, so the sub-Gaussian bound passes to
+$\Phi(f) - \mathcal Q_1(W)(\Phi(f))$ under $\mathcal Q_1(W)$ almost surely for
+all $u\in\mathbb Q$, and hence for all $u\in\mathbb R$ by Fatou's lemma.
+Consequently,
+\[
+ \big|C_h(X_R(f),X_R(\tilde f)) - \mu_h[\tau_M(U_R)\tau_M(\tilde U_R)]\big|
+ \le C'_{f,\tilde f}\, e^{-c_{f,\tilde f} M^2}
+\]
+deterministically for every $h$ and $R$, and identically in the limit. Since
+$(a,b,\nu)\mapsto\int \tau_M(X(f)-a)\tau_M(X(\tilde f)-b)\,d\nu(X)$ is
+continuous and bounded on $\mathbb R^2\times\mathcal P(\mathcal H)$, passing to
+$R\to\infty$ at fixed $M$ and then letting $M\to\infty$ yields the asserted
+joint convergence in law.
+\end{proof}
+
+\begin{theorem}[Susceptibilities and second-moment correlation lengths]\label{thm:susc-xi}
+Assume $\beta = \beta_c$ and \eqref{eq:amp-eps}. There exist universal finite
+positive constants $\mathcal A_\chi^{\mathrm{conn}}, \mathcal A_\chi^{\mathrm{disc}},
+\mathcal A_M^{\mathrm{conn}}, \mathcal A_M^{\mathrm{disc}} \in (0,\infty)$,
+independent of the symmetric unit-variance law of $g_1$, such that as
+$R\to\infty$,
+\begin{align}
+ \varepsilon^2 \chi_R^{\mathrm{conn}}
+ = \frac{R^3}{s_R^2}\chi_R^{\mathrm{conn}}
+ &\longrightarrow \mathcal A_\chi^{\mathrm{conn}},
+ &
+ \varepsilon^2 \chi_R^{\mathrm{disc}}
+ = \frac{R^3}{s_R^2}\chi_R^{\mathrm{disc}}
+ &\longrightarrow \mathcal A_\chi^{\mathrm{disc}},
+ \label{eq:susc-lim}\\
+ \frac{\varepsilon^2}{R^2} M_R^{\mathrm{conn}}
+ = \frac{R}{s_R^2} M_R^{\mathrm{conn}}
+ &\longrightarrow \mathcal A_M^{\mathrm{conn}},
+ &
+ \frac{\varepsilon^2}{R^2} M_R^{\mathrm{disc}}
+ = \frac{R}{s_R^2} M_R^{\mathrm{disc}}
+ &\longrightarrow \mathcal A_M^{\mathrm{disc}}.
+ \label{eq:moment-lim}
+\end{align}
+Consequently, the connected and disconnected second-moment correlation lengths
+satisfy
+\begin{equation}\label{eq:xi-lim}
+ \frac{\xi_{2,R}^{\mathrm{conn}}}{R}
+ \longrightarrow
+ \Big(\frac{\mathcal A_M^{\mathrm{conn}}}{6\,\mathcal A_\chi^{\mathrm{conn}}}\Big)^{1/2}
+ \in (0,\infty),
+ \qquad
+ \frac{\xi_{2,R}^{\mathrm{disc}}}{R}
+ \longrightarrow
+ \Big(\frac{\mathcal A_M^{\mathrm{disc}}}{6\,\mathcal A_\chi^{\mathrm{disc}}}\Big)^{1/2}
+ \in (0,\infty).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first verify convergence of the bilinear expectations for any
+$f,\tilde f\in C_c^\infty(\mathbb R^3)$. For the connected pairing,
+\cite[Corollary~1.3]{DSS} yields the deterministic bound
+\[
+ \big|C_h(X_R(f),X_R(\tilde f))\big|
+ \le s_R^{-2}\sum_{x,y\in\mathbb Z^3}|\bar f_R(x)|\,|\bar{\tilde f}_R(y)|\,G(x-y)
+ \le C_{f,\tilde f},
+\]
+so Lemma~\ref{lem:weak-to-cov} and bounded convergence give
+\[
+ I_R^{\mathrm{conn}}(f,\tilde f)
+ := \mathbb E\big[C_h(X_R(f),X_R(\tilde f))\big]
+ \longrightarrow
+ I_\infty^{\mathrm{conn}}(f,\tilde f)
+ := \mathbb E\big[\operatorname{Cov}_{\mathcal Q_1(W)}(\Phi(f),\Phi(\tilde f))\big].
+\]
+For the disconnected pairing, Lemma~\ref{lem:disc-decay}(1) gives uniform
+integrability of $\mu_h(X_R(f))\mu_h(X_R(\tilde f))$ via Cauchy--Schwarz, so
+Lemma~\ref{lem:weak-to-cov} yields
+\[
+ I_R^{\mathrm{disc}}(f,\tilde f)
+ := \mathbb E\big[\mu_h(X_R(f))\mu_h(X_R(\tilde f))\big]
+ \longrightarrow
+ I_\infty^{\mathrm{disc}}(f,\tilde f)
+ := \mathbb E\big[\mathcal Q_1(W)(\Phi(f))\mathcal Q_1(W)(\Phi(\tilde f))\big].
+\]
+
+Fix a nonnegative radial bump $\eta\in C_c^\infty(\mathbb R^3)$ supported in the
+unit Euclidean ball $B(0,1)$ with $\int_{\mathbb R^3}\eta(y)\,dy = 1$, and set
+$\sigma_\eta^2 := \int_{\mathbb R^3}|y|^2\eta(y)\,dy$. For each integer
+$L \ge 2$, choose $\varphi_L\in C_c^\infty(\mathbb R^3)$ satisfying
+$\mathbf 1_{[-L,L]^3}\le \varphi_L\le \mathbf 1_{[-2L,2L]^3}$. For either tag
+$\star\in\{\mathrm{conn},\mathrm{disc}\}$ and any test function
+$\psi\in C_c^\infty(\mathbb R^3)$, translation invariance of $K_R^\star$ and the
+substitution $z = y-x$ give
+\begin{equation}\label{eq:smear-id}
+ I_R^\star(\eta,\psi)
+ = \frac{R^3}{s_R^2}\sum_{z\in\mathbb Z^3} K_R^\star(z)\,w_R(z;\psi),
+ \qquad
+ w_R(z;\psi) := R^{-3}\sum_{x\in\mathbb Z^3}\bar\eta_R(x)\,\bar\psi_R(x+z).
+\end{equation}
+Since $\eta$ and $\psi$ are smooth and compactly supported, $|\bar\eta_R(x) - \eta(x/R)|
+\le C_\eta R^{-1}$ and $|\bar\psi_R(y) - \psi(y/R)| \le C_\psi R^{-1}$, so the
+Riemann sum $w_R(z;\psi)$ satisfies
+\[
+ \sup_{z\in\mathbb Z^3}\big|w_R(z;\psi) - (\eta * \psi)(z/R)\big|
+ \le C_{\eta,\psi}\, R^{-1},
+\]
+where we used $\eta(-y)=\eta(y)$ so $(\check\eta * \psi)(u)=(\eta*\psi)(u)$.
+
+By \eqref{eq:rfscale}, \eqref{eq:rfcov}, and Lemma~\ref{lem:disc-decay}, both
+kernels satisfy the uniform exponential tail bound
+\begin{equation}\label{eq:unified-tail}
+ \frac{R^3}{s_R^2}\sum_{|z|_\infty \ge u R}\Big(1 + \frac{|z|^2}{R^2}\Big)
+ K_R^\star(z)
+ \le C (u^4 + 1) e^{-c u}
+ \qquad (u \ge C_1),
+\end{equation}
+as well as the total mass bound $(R^3/s_R^2)\sum_{z\in\mathbb Z^3} K_R^\star(z)
+\le C$ (using $K_R^{\mathrm{conn}}(z)\le G(z)$ and $K_R^{\mathrm{disc}}(z)\le
+C A_R$ on $|z|_\infty < C_1 R$, together with $R^6 A_R / s_R^2 \asymp 1$).
+
+Take first $\psi = \varphi_L$. For every $z\in\mathbb Z^3$ with $|z|_\infty \le
+(L-1)R$ and every $x$ in the support of $\eta(\cdot/R)$, we have
+$(x+z)/R\in Q_L$, hence $\varphi_L((x+z)/R)=1$ and $(\eta*\varphi_L)(z/R) = 1$.
+For $|z|_\infty > (L-1)R$, $|(\eta*\varphi_L)(z/R)| \le 1$. Inserting this into
+\eqref{eq:smear-id} and using \eqref{eq:unified-tail} gives, for all $L \ge C_1+2$
+and all large $R$,
+\[
+ \Big|\frac{R^3}{s_R^2}\chi_R^\star - I_R^\star(\eta,\varphi_L)\Big|
+ \le C (L^4 + 1) e^{-c L} + C_L R^{-1}.
+\]
+Taking $\limsup_{R\to\infty}$ and $\liminf_{R\to\infty}$ for each fixed $L$ shows
+that $\mathcal A_\chi^\star := \lim_{L\to\infty} I_\infty^\star(\eta,\varphi_L)$
+exists in $[0,\infty)$, depends only on the universal continuum law
+$(W,\mathcal Q_1(W))$, and satisfies \eqref{eq:susc-lim}.
+
+Next take $\psi_L(y) := |y|^2 \varphi_L(y)$. For $|z|_\infty \le (L-1)R$,
+radial symmetry of $\eta$ gives
+\[
+ (\eta * \psi_L)(z/R)
+ = \int_{\mathbb R^3}\eta(y)\,\Big|y + \frac{z}{R}\Big|^2\,dy
+ = \frac{|z|^2}{R^2} + \sigma_\eta^2.
+\]
+For $|z|_\infty > (L-1)R$, we have $0 \le (\eta*\psi_L)(z/R) \le 12 L^2$ since
+$\mathrm{supp}(\varphi_L)\subset Q_{2L}$. Applying \eqref{eq:smear-id} and
+\eqref{eq:unified-tail} yields
+\[
+ \Big|\frac{R}{s_R^2} M_R^\star + \sigma_\eta^2\,\frac{R^3}{s_R^2}\chi_R^\star
+      - I_R^\star(\eta,\psi_L)\Big|
+ \le C (L^6 + 1) e^{-c L} + C_L R^{-1}.
+\]
+Passing first to $R\to\infty$ (using \eqref{eq:susc-lim}) and then to
+$L\to\infty$ proves that
+$\mathcal A_M^\star := \lim_{L\to\infty} I_\infty^\star(\eta,\psi_L)
+ - \sigma_\eta^2 \mathcal A_\chi^\star$ exists in $[0,\infty)$, is universal,
+and satisfies \eqref{eq:moment-lim}.
+
+Strict positivity $\mathcal A_\chi^\star > 0$ and $\mathcal A_M^\star > 0$ for
+both $\star\in\{\mathrm{conn},\mathrm{disc}\}$ follows immediately from
+Lemma~\ref{lem:rfpositive} and the lower bounds established at the end of
+Section~\ref{sec:rfpositivity}, since $\chi_R \asymp s_R^2/R^3$. Dividing
+\eqref{eq:moment-lim} by $6$ times \eqref{eq:susc-lim} yields \eqref{eq:xi-lim}.
+\end{proof}
+
+\subsection{Universal scaling limit of the local overlap}
+
+We next prove convergence and universality of the rescaled local overlap
+$b_R^2 q_R = b_R^2 \mathbb E[\mu_h(\sigma_0)^2]$ by pairing a single-spin
+insertion with the multilinear chaos representation of Section~\ref{sec:rfcontinuum}.
+
+\begin{theorem}[Local overlap]\label{thm:overlap}
+Assume $\beta = \beta_c$ and \eqref{eq:amp-eps}. There exists a universal
+constant $q_* \in (0,\infty)$, independent of the symmetric unit-variance law of
+$g_1$, such that
+\begin{equation}\label{eq:overlap-lim}
+ b_R^2\,\mathbb E\big[\mu_h(\sigma_0)^2\big] \longrightarrow q_*
+ \qquad (R\to\infty).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix an integer $L \ge 1$, put $r_L = \lfloor LR\rfloor$, and let $h^{(L)}$ denote
+the field equal to $h$ on $Q_{r_L}$ and zero outside $Q_{r_L}$; let $h^{(L),0}$
+further set $h_0 = 0$ at the origin. Write $m_0 = b_R\mu_h(\sigma_0)$,
+$m_0^{(L)} = b_R\mu_{h^{(L)}}(\sigma_0)$, and
+$m_0^{(L),0} = b_R\mu_{h^{(L),0}}(\sigma_0)$.
+
+\emph{Step 1: Spatial cutoff and removal of $h_0$.}
+By \eqref{eq:rfbd} (which allows arbitrary fields outside $Q_{r_L}$) and the
+deterministic bound $|m_0 - m_0^{(L)}| \le C b_R\sqrt{A_{r_L}} \le C$, we have
+\begin{equation}\label{eq:overlap-cut}
+ \mathbb E\big[(m_0 - m_0^{(L)})^2\big]
+ \le C\,\mathbb E\big|m_0 - m_0^{(L)}\big|
+ \le C b_R\,\mathbb E D(\sigma_0,\partial Q_{r_L})
+ \le C' e^{-c L}
+\end{equation}
+for all $L \ge C_0$ and all sufficiently large $R$. Next, writing
+$m = \mu_{h^{(L),0}}(\sigma_0)$ and $t = \tanh(\varepsilon g_0)$, the single-site
+update identity gives
+\[
+ \mu_{h^{(L)}}(\sigma_0) - m
+ = \frac{(1-m^2)t}{1 + mt}.
+\]
+Since the field at $0$ is zero in $h^{(L),0}$, $|m|\le \tanh(6\beta_c) < 1$
+deterministically, so $|\mu_{h^{(L)}}(\sigma_0) - m| \le C|t| \le C\varepsilon|g_0|$.
+Consequently,
+\begin{equation}\label{eq:overlap-zero}
+ \mathbb E\big[(m_0^{(L)} - m_0^{(L),0})^2\big]
+ \le C b_R^2 \varepsilon^2
+ = C \frac{b_R^4}{R^3}
+ \le C' R^{2p_+ - 3} \longrightarrow 0
+ \qquad (R\to\infty),
+\end{equation}
+because $p_+ < 3/2$ in \eqref{eq:rfscale}.
+
+\emph{Step 2: Multilinear chaos expansion for the single-spin insertion.}
+Let $B = [-L,L]^3$, let $\Lambda_R = \{i\in\mathbb Z^3\setminus\{0\} : i/R\in B\}$,
+and let $B_R = \bigcup_{i/R\in B} C_i \subset [-L, L+R^{-1})^3 \subset B' := [-L-1,L+1]^3$.
+Put $Y_i = \tanh(\varepsilon g_i)$ for $i\in\Lambda_R$. Using
+$e^{h_i\sigma_i} = \cosh(h_i)(1 + Y_i\sigma_i)$ and cancelling the common factor
+$\prod_{i\in\Lambda_R}\cosh(h_i)$ gives
+$m_0^{(L),0} = \mathcal N_{R,L}/\mathcal Z_{R,L}$, where
+\[
+ \mathcal Z_{R,L}
+ := \Big\langle \prod_{i\in\Lambda_R}(1 + Y_i\sigma_i)\Big\rangle_0,
+ \qquad
+ \mathcal N_{R,L}
+ := \Big\langle b_R\sigma_0\prod_{i\in\Lambda_R}(1 + Y_i\sigma_i)\Big\rangle_0.
+\]
+Here $\langle\cdot\rangle_0$ denotes expectation under the infinite-volume pure
+critical state $\mu_0$. Note that $Z_{R,B} - \mathcal Z_{R,L} = Y_0\langle
+\sigma_0\prod_{i\in\Lambda_R}(1+Y_i\sigma_i)\rangle_0$, where $Y_0$ is
+independent of $(Y_i)_{i\in\Lambda_R}$ and $|\langle\sigma_0\prod_{i\in\Lambda_R}
+(1+Y_i\sigma_i)\rangle_0| \le \mathcal Z_{R,L}$ pointwise since $1+Y_i\sigma_i>0$;
+hence $\mathbb E[(Z_{R,B} - \mathcal Z_{R,L})^2] \le \mathbb E[Y_0^2]\,
+\mathbb E[\mathcal Z_{R,L}^2] \le C_L b_R^2/R^3 \to 0$. Expanding the product
+in $\mathcal N_{R,L}$ yields an orthogonal decomposition in $L^2(\mathbb P)$:
+\[
+ \mathcal N_{R,L} = \sum_{j=1}^{|\Lambda_R|} \mathcal N_{R,L,j},
+ \qquad
+ \mathcal N_{R,L,j}
+ := \sum_{S\subset\Lambda_R,\,|S|=j}
+    \Big\langle b_R\sigma_0\prod_{i\in S}\sigma_i\Big\rangle_0
+    \prod_{i\in S} Y_i,
+\]
+with $\mathcal N_{R,L,j} = 0$ for even $j$ by spin-flip symmetry. Put
+$v_\varepsilon := \mathbb E[Y_1^2] = \mathbb E[\tanh^2(\varepsilon g_1)]$. Since
+$\tanh^2(\varepsilon g_1)/\varepsilon^2 \le g_1^2 \in L^1$ and converges
+pointwise to $g_1^2$, dominated convergence gives $v_\varepsilon/\varepsilon^2
+\to 1$ as $R\to\infty$, and $v_\varepsilon \le \varepsilon^2 = b_R^2/R^3$.
+
+Define the piecewise-constant kernel $G_{R,j}$ on $(B')^j$ by setting
+\[
+ G_{R,j}(x_1,\dots,x_j) := b_R^{j+1}\langle\sigma_0\sigma_{i_1}\cdots\sigma_{i_j}\rangle_0
+\]
+whenever $x_a\in C_{i_a}$ for pairwise distinct sites
+$i_1,\dots,i_j\in\Lambda_R$, and $G_{R,j} = 0$ elsewhere (in particular on all
+diagonal cells and cells outside $B_R$). By orthogonality of the products
+$\prod_{i\in S}Y_i$ and $v_\varepsilon \le b_R^2/R^3$,
+\begin{equation}\label{eq:chaos-l2}
+ \mathbb E\big[\mathcal N_{R,L,j}^2\big]
+ = \frac{v_\varepsilon^j}{j!}\sum_{\substack{i_1,\dots,i_j\in\Lambda_R\\\text{distinct}}}
+   b_R^2\langle\sigma_0\sigma_{i_1}\cdots\sigma_{i_j}\rangle_0^2
+ \le \frac{1}{j!}\,\|G_{R,j}\|_{L^2((B')^j)}^2.
+\end{equation}
+
+We claim that there exist $C_L < \infty$ and $\zeta > 0$ independent of $R$ and
+$j$ such that
+\begin{equation}\label{eq:G-summable}
+ \|G_{R,j}\|_{L^2((B')^j)} \le \big(C_L\, j^{1/2-\zeta}\big)^j
+ \qquad (j \ge 1\text{ odd}).
+\end{equation}
+To bound the $L^1$ norm, recall $X_R(x) = b_R\sigma_i$ on $C_i$. By GKS
+positivity of spin correlations and translation invariance of $\mu_0$, for every
+lattice site $z\in\mathbb Z^3$ with $z/R\in B$ we have
+\begin{align*}
+ \|G_{R,j}\|_{L^1((B')^j)}
+ &\le \Big\langle b_R\sigma_0\Big(\int_{B_R} X_R\Big)^j\Big\rangle_0
+  = \Big\langle b_R\sigma_z\Big(\int_{B_R+z/R} X_R\Big)^j\Big\rangle_0 \\
+ &\le \Big\langle b_R\sigma_z\Big(\int_{[-2L-1,2L+1]^3} X_R\Big)^j\Big\rangle_0.
+\end{align*}
+Summing over all $z\in\mathbb Z^3$ with $z/R\in B$, multiplying by $R^{-3}$,
+and noting that for $LR \ge 1$ we have $R^{-3}\#\{z:z/R\in B\} = |B_R| \ge L^3$,
+expanding the product $\int_{B_R} X_R\cdot(\int_{[-2L-1,2L+1]^3} X_R)^j$ inside
+$\langle\cdot\rangle_0$ and using GKS positivity of every spin-product
+expectation allows us to extend the $z$-sum to all cells in $[-2L-1,2L+1]^3$.
+Applying \cite[(15.13)]{Huang} (to the even integer $j+1$ on $[-2L-1,2L+1]^3$,
+as in \eqref{eq:rfker}) yields
+\[
+ \|G_{R,j}\|_{L^1((B')^j)}
+ \le L^{-3}\Big\langle\Big(\int_{[-2L-1,2L+1]^3} X_R\Big)^{j+1}\Big\rangle_0
+ \le L^{-3}\big(C_{2L+1}\,(j+1)^{1/4}\big)^{j+1}.
+\]
+For the $L^p$ norm, choose $p > 2$ with $p\,p_+ < 3$, possible since $p_+ < 3/2$.
+By Wick domination for ferromagnetic Ising correlations (as in the proof of
+\cite[(15.14)]{Huang}), $0 \le G_{R,j}(x_1,\dots,x_j)$ is bounded by the sum
+over all $j!!$ pairings of $(0,x_1,\dots,x_j)$ of products of normalized pair
+kernels $K_R(u,v) := b_R^2 G(\lfloor Ru\rfloor - \lfloor Rv\rfloor)$, which
+satisfy $K_R(u,v) \le C_L |u-v|^{-p_+}$. In every pairing, one coordinate $x_a$
+pairs with $0$ and the remaining $j-1$ coordinates form $(j-1)/2$ disjoint pairs;
+hence
+\[
+ \|G_{R,j}\|_{L^p((B')^j)}
+ \le j!!\,\|K_R(0,\cdot)\|_{L^p(B')}\,\|K_R\|_{L^p((B')^2)}^{(j-1)/2}
+ \le \big(C'_L\, j^{1/2}\big)^j.
+\]
+Interpolating between $L^1$ and $L^p$ yields \eqref{eq:G-summable}. Hence,
+by \eqref{eq:chaos-l2} and Stirling's formula, the series
+$\sum_{j\ge 1}\mathbb E[\mathcal N_{R,L,j}^2]$ has uniformly summable tails in
+$j$, uniformly in $R$.
+
+\emph{Step 3: Convergence in law and $L^2$ limit.}
+For each fixed odd $j$, by \cite[\S 3.4, Lemma~3.5, Theorem~1.1, and proof of
+Theorem~4.1]{Huang}, the normalized $(j+1)$-point function $D_{R,j+1}$ converges
+uniformly on compact subsets of pairwise distinct $(j+1)$-tuples to the
+real-analytic $(j+1)$-point density of the critical CFT $\Phi$. Replacing the
+nearest-point rounding $[Rx_a]$ by the cell lower corner $\lfloor Rx_a\rfloor$
+perturbs each argument by at most $1/R$, which is negligible by uniform
+continuity away from diagonals. Hence $G_{R,j}$ converges almost everywhere on
+$(B')^j$ (specifically, at every point off $\partial(B^j)$ and all diagonals
+$\{x_a=0\}$ and $\{x_a=x_b\}$) to $\mathbf 1_{B^j} G_j$, where
+$G_j(x_1,\dots,x_j)$ is the $(j+1)$-point density of $\Phi$ evaluated at
+$(0,x_1,\dots,x_j)$.
+Because the $L^p$ Wick bound above holds uniformly in $R$ with $p > 2$, we obtain
+$\|G_{R,j} - \mathbf 1_{B^j} G_j\|_{L^2((B')^j)} \to 0$ as $R\to\infty$.
+The exact same block-simple-function approximation and multivariate central limit
+theorem used in Lemma~\ref{lem:rfchaos} (writing $U_i = \tanh(\varepsilon g_i)/\varepsilon$
+with $U_i - g_i \to 0$ in $L^2$) show that for every fixed cutoff $J$, the
+truncated pair $(\sum_{j\le J}\mathcal Z_{R,L,j},\,\sum_{j\le J}\mathcal N_{R,L,j})$
+converges jointly in law to the Gaussian Wiener-chaos pair
+$(\sum_{j\le J} I_j(\mathbf 1_{B^j} F_j)/j!,\,\sum_{j\le J} I_j(\mathbf 1_{B^j} G_j)/j!)$
+under standard white noise $W$ on $B$. By the uniform $L^2$ tail summability
+\eqref{eq:chaos-l2}--\eqref{eq:G-summable} and \eqref{eq:rfker}, the full pair
+$(\mathcal Z_{R,L},\mathcal N_{R,L})$ converges in law to
+$(Z_B(W),\mathcal N_B(W))$.
+
+By \eqref{eq:rfpositiveZ}, $Z_B(W) > 0$ almost surely. Hence the
+continuous mapping theorem gives $m_0^{(L),0} = \mathcal N_{R,L}/\mathcal Z_{R,L}
+\Rightarrow M_B(W) := \mathcal N_B(W)/Z_B(W)$ in law. By
+\eqref{eq:overlap-zero}, $m_0^{(L)} \Rightarrow M_B(W)$ as well. Repeating the
+proof of Lemma~\ref{lem:disc-decay}(1) with $h^{(L)}$ in place of $h$ shows that
+$(m_0^{(L)})^2$ is uniformly integrable in $R$, so
+\[
+ \mathbb E\big[(m_0^{(L)})^2\big]
+ \longrightarrow \mathbb E\big[M_B(W)^2\big] < \infty
+ \qquad (R\to\infty).
+\]
+Combining this with \eqref{eq:overlap-cut} (and the Cauchy--Schwarz consequence
+$|\mathbb E[m_0^2] - \mathbb E[(m_0^{(L)})^2]| \le C e^{-c L/2}$) shows that
+$q_* := \lim_{L\to\infty}\mathbb E[M_{[-L,L]^3}(W)^2]$ exists in $[0,\infty)$, is
+independent of the symmetric unit-variance law of $g_1$, and satisfies
+\eqref{eq:overlap-lim}. Finally, $q_* > 0$ follows from the lower bound
+$\mathbb E[\mu_h(\sigma_0)^2] \ge c A_R \asymp c b_R^{-2}$ at the end of
+Section~\ref{sec:rfpositivity}.
+\end{proof}
+
+\subsection{Universal scaling limit of the singular quenched pressure}
+
+We now determine the exact singular part of the quenched pressure by a
+site-thinning interpolation that applies simultaneously to every symmetric
+unit-variance law and relates the pressure amplitude directly to $q_*$.
+
+\begin{theorem}[Singular quenched pressure]\label{thm:pressure}
+Assume $\beta = \beta_c$ and \eqref{eq:amp-eps}. For every symmetric
+unit-variance i.i.d.\ field law $g_1$,
+\begin{equation}\label{eq:pressure-lim}
+ R^3\Big(p(0) + \mathbb E[\log\cosh(\varepsilon g_1)] - p(\varepsilon)\Big)
+ \longrightarrow \frac{3 - 2\Delta}{6}\, q_* \in (0,\infty)
+ \qquad (R\to\infty),
+\end{equation}
+where $q_*$ is the universal overlap amplitude of Theorem~\ref{thm:overlap}.
+Moreover, if $\mathbb E[e^{c_0|g_1|}] < \infty$ for some $c_0 > 0$ (in
+particular for Gaussian and symmetric binary disorder), then the
+annealed-minus-quenched pressure has the identical universal limit:
+\begin{equation}\label{eq:pressure-ann}
+ R^3\Big(p(0) + \log\mathbb E[\cosh(\varepsilon g_1)] - p(\varepsilon)\Big)
+ \longrightarrow \frac{3 - 2\Delta}{6}\, q_* \in (0,\infty)
+ \qquad (R\to\infty).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $s\in [0,1]$, let $(B_i^{(s)})_{i\in\mathbb Z^3}$ be i.i.d.\
+$\operatorname{Bernoulli}(s)$ variables independent of $(g_i)$, and
+define the thinned field $h^{(s)}_i := \varepsilon B_i^{(s)} g_i$. On a finite
+cube $V\subset\mathbb Z^3$, set $p_V(s) := |V|^{-1}\mathbb E\log Z_V(\beta_c,
+h^{(s)})$. Allowing each site $i\in V$ its own probability $s_i\in [0,1]$ and
+differentiating in $s_i$ at $s_i = s$ gives
+\[
+ \frac{\partial}{\partial s_i}\mathbb E\log Z_V(\beta_c, h^{(s)})
+ = \mathbb E\!\left[\log\frac{Z_V(h^{(s)},\,h_i=\varepsilon g_i)}
+                             {Z_V(h^{(s)},\,h_i=0)}\right].
+\]
+Writing $m_{V,i}^{(s),\setminus i}$ for the expectation of $\sigma_i$ in $V$ under
+$h^{(s)}$ with site $i$'s field set to zero, we have the exact identity
+\[
+ \frac{Z_V(h^{(s)},\,h_i=\varepsilon g_i)}{Z_V(h^{(s)},\,h_i=0)}
+ = \cosh(\varepsilon g_i)\big(1 + m_{V,i}^{(s),\setminus i}\tanh(\varepsilon g_i)\big).
+\]
+Since $m_{V,i}^{(s),\setminus i}$ is independent of $g_i$ and satisfies
+$|m_{V,i}^{(s),\setminus i}| \le \tanh(6\beta_c) < 1$ deterministically,
+symmetrizing over $\pm g_i$ and integrating from $s=0$ to $s=1$ gives the exact
+finite-volume identity
+\begin{equation}\label{eq:press-fv}
+ p_V(0) + \mathbb E[\log\cosh(\varepsilon g_1)] - p_V(1)
+ = \frac{1}{2|V|}\sum_{i\in V}\int_0^1
+   \mathbb E\!\left[-\log\Big(1 - \big(m_{V,i}^{(s),\setminus i}\big)^2
+   \tanh^2(\varepsilon g_i)\Big)\right] ds.
+\end{equation}
+For $x\in [0,\tanh^2(6\beta_c)]$, Taylor's theorem gives
+\begin{equation}\label{eq:log-taylor}
+ 0 \le -\log(1-x) - x \le C(\beta_c)\,x^2.
+\end{equation}
+In particular, the integrand in \eqref{eq:press-fv} is nonnegative and bounded
+by $C(\beta_c)\tanh^2(\varepsilon g_i) \le C(\beta_c)\varepsilon^2 g_i^2 \in L^1$.
+For any site $i\in V$ at distance $d$ from $\partial V$,
+$|m_{V,i}^{(s),\setminus i} - m_{\mathbb Z^3,i}^{(s),\setminus i}|
+\le C\sqrt{A_{1\vee d}}$ deterministically by \cite[Theorem~1.1]{DSS} and
+\cite[Theorem~14.4]{Huang}. Passing to the limit along growing cubes
+$V = Q_N \uparrow \mathbb Z^3$ by dominated convergence and translation
+invariance yields
+\begin{equation}\label{eq:press-inf}
+ \Delta p(\varepsilon)
+ := p(0) + \mathbb E[\log\cosh(\varepsilon g_1)] - p(\varepsilon)
+ = \frac12\int_0^1
+   \mathbb E\!\left[-\log\Big(1 - \big(m_0^{(s),\setminus 0}\big)^2
+   \tanh^2(\varepsilon g_0)\Big)\right] ds,
+\end{equation}
+where $m_0^{(s),\setminus 0}$ is the infinite-volume spin mean at $0$ under
+$h^{(s)}$ with $h_0^{(s)}$ set to zero.
+
+Apply \eqref{eq:log-taylor} inside \eqref{eq:press-inf}. Since
+$m_0^{(s),\setminus 0}$ and $g_0$ are independent and $|m_0^{(s),\setminus 0}|
+\le 1$, the quadratic remainder satisfies
+\[
+ 0 \le \mathbb E\big[(m_0^{(s),\setminus 0})^4 \tanh^4(\varepsilon g_0)\big]
+ \le \mathbb E\big[(m_0^{(s),\setminus 0})^2\big]\,
+     \mathbb E\big[\tanh^4(\varepsilon g_0)\big].
+\]
+Put $v_\varepsilon = \mathbb E[\tanh^2(\varepsilon g_0)]$. As noted in the proof
+of Theorem~\ref{thm:overlap}, $v_\varepsilon/\varepsilon^2 \to 1$, while
+$\mathbb E[\tanh^4(\varepsilon g_0)]/\varepsilon^2
+= \mathbb E[(\tanh^2(\varepsilon g_0)/\varepsilon^2)\tanh^2(\varepsilon g_0)]
+\to 0$ by dominated convergence using $g_0\in L^2$. Consequently,
+\begin{equation}\label{eq:press-main}
+ R^3\,\Delta p(\varepsilon)
+ = \frac12\big(1 + o(1)\big)\,R^3\varepsilon^2
+   \int_0^1 \mathbb E\big[(m_0^{(s),\setminus 0})^2\big]\,ds
+ = \frac12\big(1 + o(1)\big)
+   \int_0^1 b_R^2\,\mathbb E\big[(m_0^{(s),\setminus 0})^2\big]\,ds,
+\end{equation}
+using $R^3\varepsilon^2 = b_R^2$ from \eqref{eq:amp-eps}.
+
+For each fixed $s\in (0,1]$, write $h_i^{(s)} = \varepsilon_s \tilde g_i^{(s)}$
+with $\varepsilon_s := \sqrt{s}\,\varepsilon$ and
+$\tilde g_i^{(s)} := s^{-1/2} B_i^{(s)} g_i$. The variables $\tilde g_i^{(s)}$
+are i.i.d., symmetric, and of variance one. Let $R_s = R(\sqrt{s}\,\varepsilon)$
+solve \eqref{eq:amp-eps} for $\varepsilon_s$. By \eqref{eq:amp-rv} and
+\eqref{eq:amp-R-rv},
+\[
+ \frac{R_s}{R} \longrightarrow s^{-\frac{1}{3-2\Delta}},
+ \qquad
+ \frac{b_{R_s}}{b_R} \longrightarrow s^{-\frac{\Delta}{3-2\Delta}}
+ \qquad (R\to\infty).
+\]
+By Theorem~\ref{thm:overlap} applied to $\tilde g^{(s)}$ and the single-site
+removal bound \eqref{eq:overlap-zero} (which costs $O(b_{R_s}^2\varepsilon_s^2)
+\to 0$), we obtain for every fixed $s\in (0,1]$,
+\[
+ b_R^2\,\mathbb E\big[(m_0^{(s),\setminus 0})^2\big]
+ = \Big(\frac{b_R}{b_{R_s}}\Big)^2\,
+   b_{R_s}^2\,\mathbb E\big[(m_0^{(s),\setminus 0})^2\big]
+ \longrightarrow s^{\frac{2\Delta}{3-2\Delta}}\, q_*.
+\]
+Moreover, comparing $m_0^{(s),\setminus 0}$ to the free cube $Q_R(0)$ exactly as
+in the proof of Lemma~\ref{lem:disc-decay}(1) gives
+\[
+ \mathbb E\big[(m_0^{(s),\setminus 0})^2\big]
+ \le C A_R + C s\varepsilon^2\sum_{i\in Q_R} G(i)^2
+ \le C' A_R \le C'' b_R^{-2}
+\]
+uniformly for all $s\in [0,1]$ and all large $R$. Dominated convergence in
+\eqref{eq:press-main} therefore yields
+\[
+ R^3\,\Delta p(\varepsilon)
+ \longrightarrow \frac{q_*}{2}\int_0^1 s^{\frac{2\Delta}{3-2\Delta}}\,ds
+ = \frac{3 - 2\Delta}{6}\, q_* \in (0,\infty),
+\]
+proving \eqref{eq:pressure-lim}.
+
+Finally, assume $\mathbb E[e^{c_0|g_1|}] < \infty$ for some $c_0 > 0$. Then
+$\mathbb E[g_1^4] < \infty$, and for $0 < \varepsilon < c_0/2$ the expansions
+$\mathbb E[\cosh(\varepsilon g_1)] = 1 + \frac12\varepsilon^2 + O(\varepsilon^4)$
+and $\mathbb E[\log\cosh(\varepsilon g_1)] = \frac12\varepsilon^2 + O(\varepsilon^4)$
+give $\big|\log\mathbb E[\cosh(\varepsilon g_1)] - \mathbb E[\log\cosh(\varepsilon g_1)]\big|
+\le C\varepsilon^4$. Since
+\[
+ R^3\varepsilon^4 = R^3\Big(\frac{b_R^2}{R^3}\Big)^2 = \frac{b_R^4}{R^3}
+ \le C R^{2p_+ - 3} \longrightarrow 0
+\]
+by $p_+ < 3/2$, the difference is negligible on scale $R^{-3}$, yielding
+\eqref{eq:pressure-ann}.
+\end{proof}
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{AizenmanWehr}
+M.~Aizenman and J.~Wehr,
+Rounding effects of quenched randomness on first-order phase transitions,
+\emph{Comm.\ Math.\ Phys.} \textbf{130} (1990), 489--528.
+
+\bibitem{BowditchSun}
+A.~Bowditch and R.~Sun,
+The two-dimensional continuum random field Ising model,
+\emph{Ann.\ Probab.} \textbf{50} (2022), 419--454.
+doi:10.1214/21-AOP1536, arXiv:2008.12158.
+
+\bibitem{BricmontKupiainen}
+J.~Bricmont and A.~Kupiainen,
+Phase transition in the $3d$ random field Ising model,
+\emph{Comm.\ Math.\ Phys.} \textbf{116} (1988), 539--572.
+
+\bibitem{CamiaGarbanNewman}
+F.~Camia, C.~Garban, and C.~M.~Newman,
+Planar Ising magnetization field~I. Uniqueness of the critical scaling limit,
+\emph{Ann.\ Probab.} \textbf{43} (2015), 528--571.
+
+\bibitem{DingHuangXia}
+J.~Ding, F.~Huang, and A.~Xia,
+A phase transition and critical phenomenon for the two-dimensional random field Ising model,
+\emph{J.\ Eur.\ Math.\ Soc.\ (JEMS)} (2026), online first.
+doi:10.4171/jems/1793, arXiv:2310.12141.
+
+\bibitem{DingLiuXia}
+J.~Ding, Y.~Liu, and A.~Xia,
+Long range order for three-dimensional random field Ising model throughout the entire low temperature regime,
+\emph{Invent.\ Math.} \textbf{238} (2024), 247--281.
+arXiv:2209.13998v1.
+
+\bibitem{DSS}
+J.~Ding, J.~Song, and R.~Sun,
+A new correlation inequality for Ising models with external fields,
+\emph{Probab.\ Theory Related Fields} \textbf{186} (2023), 477--492.
+Numbering from arXiv:2107.09243v3.
+
+\bibitem{DingZhuang}
+J.~Ding and Z.~Zhuang,
+Long range order for random field Ising and Potts models,
+\emph{Comm.\ Pure Appl.\ Math.} \textbf{77} (2024), 37--51.
+arXiv:2110.04531v1.
+
+\bibitem{Huang}
+T.~C.~Huang,
+\emph{Construction of the three-dimensional Ising conformal field theory},
+Hexagon preprint \texttt{2612.02399v1}, December 2026,
+\url{https://hexagonmath.org/2612.02399}
+
+\bibitem{HuangPaponXia}
+F.~Huang, L.~Papon, and A.~Xia,
+Scaling limits of the single-curve interface and outermost loops in the planar random field Ising model,
+arXiv:2606.13147 (2026).
+
+\bibitem{Imbrie}
+J.~Z.~Imbrie,
+The ground state of the three-dimensional random-field Ising model,
+\emph{Comm.\ Math.\ Phys.} \textbf{98} (1985), 145--176.
+
+\bibitem{ImryMa}
+Y.~Imry and S.-k.~Ma,
+Random-field instability of the ordered state of continuous symmetry,
+\emph{Phys.\ Rev.\ Lett.} \textbf{35} (1975), 1399--1401.
+
+\bibitem{Magnetic}
+D.~Goel,
+\emph{Any magnetic field opens a 3D Ising mass gap and pins down critical exponents},
+Hexagon preprint \texttt{2612.03270v1}, December 2026,
+\url{https://hexagonmath.org/2612.03270}
+
+\end{thebibliography}
+
+
+
+\end{document}

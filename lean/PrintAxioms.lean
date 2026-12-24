@@ -3,25 +3,23 @@ module
 
 public import RandomFieldIsing
 
-@[expose] public section
-
-#check @RandomFieldIsing.thm_5_6_pressure_limit
-#print axioms RandomFieldIsing.thm_5_6_pressure_limit
-#check @RandomFieldIsing.eq_33_correlation_length
-#print axioms RandomFieldIsing.eq_33_correlation_length
-#check @RandomFieldIsing.thm_5_4_cutoff_limit
-#print axioms RandomFieldIsing.thm_5_4_cutoff_limit
-#check @RandomFieldIsing.eq_27_scale_ratio
-#print axioms RandomFieldIsing.eq_27_scale_ratio
-#check @RandomFieldIsing.osc_is_range
-#print axioms RandomFieldIsing.osc_is_range
-#check @RandomFieldIsing.eq_3_pins
-#print axioms RandomFieldIsing.eq_3_pins
-#check @RandomFieldIsing.field_derivative
-#print axioms RandomFieldIsing.field_derivative
-#check @RandomFieldIsing.lemma_3_2_monotone_odds
-#print axioms RandomFieldIsing.lemma_3_2_monotone_odds
-#check @RandomFieldIsing.eq_39_orthogonality
-#print axioms RandomFieldIsing.eq_39_orthogonality
-#check @RandomFieldIsing.lemma_5_1_second_moment
-#print axioms RandomFieldIsing.lemma_5_1_second_moment
+#check @RandomFieldIsing.theorem_1_1
+#print axioms RandomFieldIsing.theorem_1_1
+#check @RandomFieldIsing.random_field_lowers_critical_temperature
+#print axioms RandomFieldIsing.random_field_lowers_critical_temperature
+#check @RandomFieldIsing.theorem_1_2
+#print axioms RandomFieldIsing.theorem_1_2
+#check @RandomFieldIsing.theorem_1_3
+#print axioms RandomFieldIsing.theorem_1_3
+#check @RandomFieldIsing.disconnected_decay
+#print axioms RandomFieldIsing.disconnected_decay
+#check @RandomFieldIsing.crossover_scale_exponent
+#print axioms RandomFieldIsing.crossover_scale_exponent
+#check @RandomFieldIsing.proposition_4_1
+#print axioms RandomFieldIsing.proposition_4_1
+#check @RandomFieldIsing.theorem_1_4
+#print axioms RandomFieldIsing.theorem_1_4
+#check @RandomFieldIsing.theorem_1_5
+#print axioms RandomFieldIsing.theorem_1_5
+#check @RandomFieldIsing.correlation_lengths
+#print axioms RandomFieldIsing.correlation_lengths

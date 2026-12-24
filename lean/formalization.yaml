@@ -1,0 +1,191 @@
+version: v0.4
+project:
+  name: >-
+    The three-dimensional Ising model in a random magnetic field at and near its critical temperature
+  description: >-
+    Ten compared theorems on the nearest-neighbour Ising model on Z^3 with independent random fields h_x of a common
+    law. beta_c is the critical coupling of the model without a field. The hypotheses are seven printed results of T. C.
+    Huang on the critical model, none of them about random fields, and each theorem names the ones that it uses.
+    (1) Theorem 1.1: for every law that is not a point mass there is an open interval around beta_c on which the mean
+    influence of the boundary of a cube on the central spin decays exponentially in the radius, and on which for almost all
+    fields there is exactly one Gibbs measure. (2) So any such random field lowers the critical temperature: for 0 <= beta <
+    beta_c + delta there is almost surely one Gibbs measure, while without a field there are at least two for every beta > beta_c.
+    For the other theorems the fields are eps g_x with a symmetric law of g_x of variance one. (3) Theorem 1.2: exponential
+    decay for 0 <= beta - beta_c <= c eps^2 and small eps > 0, with constants that may depend on eps, and almost surely one Gibbs
+    measure for 0 <= beta <= beta_c + c eps^2. (4) Theorem 1.3, at beta_c and for small eps > 0: let R be a crossover
+    scale of eps, that is eps = b_R/R^(3/2) with the normalization b_R of the critical spin field. Beyond a multiple of R the mean
+    influence and the mean covariance of two spins decay exponentially in the distance over R, and on a cube of radius a R, with
+    a small fixed a > 0 and eps small enough for this a, the mean of the variance and the variance of the mean of the block spin have positive lower
+    bounds. (5) Lemma 5.2 (2): for large R the mean of the product of the two spin means has an exponential bound of the
+    same kind. (6) Every small eps > 0 has a crossover scale, and R(eps) = eps^(-2/(3-2 Delta)+o(1)), where 1/2 < Delta < 3/4 is
+    the spin dimension, with R(lambda eps)/R(eps) -> lambda^(-2/(3-2 Delta)) for every fixed
+    lambda > 0. (7) Proposition 4.1 and (8) Theorem 1.4: if
+    eps_R R^(3/2)/b_R -> t >= 0 as R -> infinity, then the rescaled disorder and the random law of the rescaled spin field converge jointly
+    in law on H^(-2)_loc(R^3), for (7) with finitely many strengths and the same disorder. The limit is white noise w with
+    Q_t(w), and the measurable map Q_t does not depend on the law of the fields. (9) Theorem 1.5: for eps = b_R/R^(3/2) and R -> infinity
+    the connected and the disconnected susceptibility, both second moments and the overlap have positive limits in the units
+    of the crossover, the same for all these laws, the quenched pressure exists, and the limit of its singular part is
+    (3-2 Delta)/6 times the limit of the overlap. (10) The two second-moment correlation lengths divided by R have
+    positive limits, the same for all these laws.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, math.PR, cond-mat.dis-nn]
+  msc2020: [82B44, 82B20, 60K35, 82B27]
+sources:
+- title: "Any Random Magnetic Field Lowers the 3D Ising Critical Temperature"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25349126"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25349126
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The DOI is the concept DOI for all versions. The compared theorems are Theorems 1.1 to 1.5 and
+    Proposition 4.1, with the statement on the critical temperature in Section 1, the statements on the scale R(eps) in
+    Sections 1.1 and 5, Lemma 5.2 (2) and equation (33).
+- title: "Construction of the three-dimensional Ising conformal field theory"
+  authors: [T. C. Huang]
+  id: https://hexagonmath.org/2612.02399v1
+  type: paper
+  location: https://hexagonmath.org/2612.02399v1
+  relationship: other
+  note: >-
+    Preprint, December 2026. Source of all hypotheses, with the numbers of version 1. ZeroFieldMoments is a part of Theorem
+    1.1, PairAverageBound is (4.20), AverageRatioBound is (7.12), PlusBoundaryBound is the upper bound of Theorem 14.4,
+    ConditionalOdds is Corollary 14.7 with (14.19) for finite free subgraphs with arbitrary given fields,
+    UniformSaturation is Theorem 15.2, (15.4), and OscillationBound is (15.9) for given fields of finite support.
+- title: "A New Correlation Inequality for Ising Models with External Fields"
+  authors: [Jian Ding, Jian Song, Rongfeng Sun]
+  id: arXiv:2107.09243v3
+  type: paper
+  location: https://arxiv.org/abs/2107.09243v3
+  relationship: other
+  note: >-
+    The library proves Theorem 1.1 of this paper for finite graphs and finite fields, by the induction of the authors on the
+    number of vertices (dingSongSunComparison). It is not a hypothesis.
+- title: "Correlations in Ising Ferromagnets. I"
+  authors: [R. B. Griffiths]
+  id: 10.1063/1.1705219
+  type: paper
+  location: https://doi.org/10.1063/1.1705219
+  relationship: background
+  note: >-
+    Journal of Mathematical Physics 8 (1967), 478-483. The library proves the correlation inequalities that it uses.
+related_formalizations:
+- id: https://github.com/david44hello/paper_3d-ising-magnetic-mass-gap
+  relationship: builds-on
+  note: >-
+    Lean proofs for the critical model in a constant magnetic field, by the same author. The definitions of the
+    model and of all cited results except UniformSaturation, and many files on finite Ising models, the infinite-volume
+    state and the scale s_R were taken over and extended. The random field and all theorems compared here are new.
+- id: https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum/tree/v1/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 1 of the paper. They prove steps on finite graphs and deductions from
+    hypotheses. The present library proves the theorems themselves, and reuses a few of these files.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RandomFieldIsingChallenge
+  solution_module: RandomFieldIsingSolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Random fields lower the critical temperature of the 3D Ising model
+  abstract: >-
+    Machine-checked proofs, from seven printed results on the critical three-dimensional Ising model, that independent
+    random fields of any law that is not a point mass leave only one phase in an interval just below the critical temperature, that weak symmetric fields eps g,
+    with g of variance one, do so on an interval of length at least a constant times eps^2 in the coupling, that at the old critical point the field takes over at the scale
+    eps^(-2/(3-2 Delta)+o(1)), and that the rescaled model has a universal joint limit with white noise and universal amplitudes,
+    with the singular part of the pressure equal to (3-2 Delta)/6 times the overlap in the limit.
+status:
+  scope: >-
+    The compared theorems are the five theorems of the introduction and Proposition 4.1, with the statements of the abstract on the
+    critical temperature, the scale, the disconnected correlations and the correlation lengths. The seven cited results of
+    T. C. Huang are hypotheses and are not proved here. The results of others in Sections 1 and 1.2 that no theorem here
+    uses, among them that order survives at every fixed beta > beta_c for weak Gaussian disorder, are not in Lean. Not formalized is the description of the limit Q_t as a posterior law in
+    Section 4. Not formalized as stated are the two-source argument (16) to (19), Lemma 3.2 for general finite graphs,
+    Lemma 4.2 and the expansion in Section 4, Lemma 5.3, and in Lemma 5.2 (1) the uniform integrability for test
+    functions and the inequality K(x) <= q_R, because the Lean proofs of
+    Theorems 1.2, 1.4 and 1.5 take another route. RandomFieldIsingChallenge.lean has ten open proofs, one for each compared theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    (1) Theorem 1.1 also says that the fields may be multiplied by a function of beta that is continuous and positive at
+    beta_c only. (2) The uniqueness of the Gibbs measure is a clause of Theorem 1.2 in Lean, also for beta below beta_c. (3)
+    Theorem 1.3 holds for every solution R >= 1 of eps = b_R/R^(3/2), and its lower bounds for every a with 0 < a <= a_0,
+    for some a_0 > 0. (4) Convergence in
+    law in Theorem 1.4 is stated with bounded continuous functions on the product of H^(-2)_loc and the space of its probability
+    measures. White noise is given by its characteristic function. That Q_t is the posterior law of Section 4 is not
+    stated. (5) H^(-2)_loc is the space of functionals on smooth functions of compact support that are bounded on each ball for
+    the norm (|phi|^2 + |Laplacian phi|^2)^(1/2) of L^2, which is equivalent to the norm of H^2. (6) The proofs of Theorems 1.2, 1.4 and 1.5 take
+    another route than the paper. WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: RandomFieldIsing
+  statements:
+  - source: "Theorem 1.1, the last assertion of Proposition 2.1. Independent fields with a common law that is not a point mass, also multiplied by a function of beta that is continuous and positive at beta_c. For all beta near beta_c: exponential decay in r of the mean influence of the boundary, for all real r >= 1, and for almost all fields exactly one infinite-volume Gibbs measure. Given AverageRatioBound, ConditionalOdds."
+    lean: RandomFieldIsing.theorem_1_1
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Section 1, first contribution: no phase coexistence for beta < beta_c + delta. The same fields. For every 0 <= beta < beta_c + delta and almost all fields exactly one Gibbs measure, and for every beta > beta_c at least two Gibbs measures of the model without a field. Given AverageRatioBound, ConditionalOdds."
+    lean: RandomFieldIsing.random_field_lowers_critical_temperature
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Theorem 1.2 = Proposition 3.1. Fields eps g_x with independent g_x of a common symmetric law of variance one. For small eps > 0: exponential decay of the mean influence for 0 <= beta - beta_c <= c eps^2, with constants that may depend on eps, and for 0 <= beta <= beta_c + c eps^2 and almost all fields exactly one Gibbs measure. Given PairAverageBound, AverageRatioBound, PlusBoundaryBound, ConditionalOdds, UniformSaturation."
+    lean: RandomFieldIsing.theorem_1_2
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Theorem 1.3, from Proposition 2.1 and Lemma 2.3. Fields eps g_x with independent g_x of a common symmetric law of variance one. At beta_c, for small eps > 0 and every scale R >= 1 with eps = b_R/R^(3/2), where b_R = R^3/s_R and s_R is the scale of the critical model. The Gibbs measure is unique for every eps and all fields, eps^2 chi_R lies between two positive constants, the mean influence and the mean covariance decay exponentially beyond C R, and for every a with 0 < a <= a_0, for some a_0 > 0, both variances of the block spin on the cube of radius floor(a R) have a positive lower bound, for all eps below a bound that depends on a. Given PairAverageBound, AverageRatioBound, PlusBoundaryBound, ConditionalOdds, OscillationBound."
+    lean: RandomFieldIsing.theorem_1_3
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Abstract and Lemma 5.2 (2): the disconnected correlations decay exponentially. Fields eps g_x with independent g_x of a common symmetric law of variance one. eps = b_R/R^(3/2), where b_R = R^3/s_R and s_R is the scale of the critical model. For all large R and every site x: the mean of the product of the two spin means lies between 0 and C A_R exp(-c |x|/R). For x = 0 this is the bound for the overlap in part (1) of the lemma. Given PairAverageBound, AverageRatioBound, PlusBoundaryBound, ConditionalOdds, OscillationBound."
+    lean: RandomFieldIsing.disconnected_decay
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Section 1.1: every small eps > 0 has a scale R(eps), and R(eps) = eps^(-2/(3 - 2 Delta) + o(1)). For every choice of the scales R(eps) >= 1 with eps = b_R/R^(3/2), where b_R = R^3/s_R and s_R is the scale of the critical model. The exponent is the limit of log R(eps)/log(1/eps). Equation (27): R(lambda eps)/R(eps) tends to lambda^(-2/(3 - 2 Delta)). For every fixed lambda > 0 and every choice of the scales. The last clause of the theorem. Given ZeroFieldMoments, PairAverageBound, AverageRatioBound."
+    lean: RandomFieldIsing.crossover_scale_exponent
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Proposition 4.1. Fields eps g_x with independent g_x of a common symmetric law of variance one. At beta_c, for finitely many strengths eps_j with eps_j R^(3/2)/b_R tending to t_j >= 0 and the same disorder: joint convergence in law of W_R and the random laws of X_R in H^(-2)_loc. White noise and the measurable maps Q_t are the same for all these laws. That Q_t is the posterior law of Section 4 is not stated. Given ZeroFieldMoments, PairAverageBound, AverageRatioBound, PlusBoundaryBound."
+    lean: RandomFieldIsing.proposition_4_1
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Theorem 1.4. The case of one strength of Proposition 4.1. Q_0 is constant, its value is the limit law of the model without a field. Given ZeroFieldMoments, PairAverageBound, AverageRatioBound, PlusBoundaryBound."
+    lean: RandomFieldIsing.theorem_1_4
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Theorem 1.5, that is Theorems 5.4 (31) and (32), 5.5 and 5.6. Fields eps g_x with independent g_x of a common symmetric law of variance one. At beta_c, eps = b_R/R^(3/2), where b_R = R^3/s_R and s_R is the scale of the critical model. Five positive constants that are the same for all these laws: the limits of the two susceptibilities, of the two second moments and of the overlap. The quenched pressure exists for every eps, and its singular part has the limit (3 - 2 Delta)/6 times the overlap constant, under an exponential moment also with log E cosh. Given ZeroFieldMoments, PairAverageBound, AverageRatioBound, PlusBoundaryBound, ConditionalOdds, OscillationBound."
+    lean: RandomFieldIsing.theorem_1_5
+    module: RandomFieldIsingChallenge
+    status: proved
+  - source: "Theorem 5.4, equation (33): the second-moment correlation lengths. The fields of Theorem 1.5. Both lengths divided by R have positive limits that are the same for all these laws. Given ZeroFieldMoments, PairAverageBound, AverageRatioBound, PlusBoundaryBound, ConditionalOdds, OscillationBound."
+    lean: RandomFieldIsing.correlation_lengths
+    module: RandomFieldIsingChallenge
+    status: proved

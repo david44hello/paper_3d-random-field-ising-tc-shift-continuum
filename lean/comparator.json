@@ -1,0 +1,23 @@
+{
+  "challenge_module": "RandomFieldIsingChallenge",
+  "solution_module": "RandomFieldIsingSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "RandomFieldIsing.theorem_1_1",
+    "RandomFieldIsing.random_field_lowers_critical_temperature",
+    "RandomFieldIsing.theorem_1_2",
+    "RandomFieldIsing.theorem_1_3",
+    "RandomFieldIsing.disconnected_decay",
+    "RandomFieldIsing.crossover_scale_exponent",
+    "RandomFieldIsing.proposition_4_1",
+    "RandomFieldIsing.theorem_1_4",
+    "RandomFieldIsing.theorem_1_5",
+    "RandomFieldIsing.correlation_lengths"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

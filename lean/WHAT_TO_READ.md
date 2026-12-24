@@ -1,54 +1,91 @@
 # What to read
 
-This folder formalizes in Lean 4, with Lean's mathematical library Mathlib, selected finite-graph calculations of the paper and its deductions from the estimates of the critical three-dimensional Ising model. The model is the Ising model on a finite set of sites with couplings `J` and site fields `h`, weight `exp(½ ∑_{u,v} J_uv σ_u σ_v + ∑_v h_v σ_v)`, and pins given by a set of allowed configurations (`Defs/Ising.lean`); the nearest-neighbour model on a box of `ℤ³` at inverse temperature `β` is the case `J_uv = β` for neighbours. Every theorem uses only Lean's three standard axioms `propext`, `Classical.choice` and `Quot.sound`. The results and estimates taken as given enter as explicit hypotheses of the theorems that use them, listed below; no result is assumed as an axiom. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps every claim of the paper to its theorem, or says why it is not formalized.
+This guide explains what the Lean files prove about *Any Random Magnetic Field Lowers the 3D Ising Critical Temperature* and where to look.
 
-## What is proved
+## The short version
 
-With no hypothesis beyond the statement (ferromagnetic couplings and compatible pins where the statement requires them), on finite graphs with arbitrary fields:
+1. All definitions that the compared theorems use are in one file, `RandomFieldIsing/Definitions.lean`. Its only import is Mathlib. The theorems are in the folder `RandomFieldIsing/Paper`.
+2. `RandomFieldIsingChallenge.lean` repeats the definitions and states the ten compared theorems with open proofs. To know what is claimed, read this one file. Lean checks the rest.
+3. Theorems 1.1 to 1.5 and Proposition 4.1 are proved for the Ising model on $\mathbb{Z}^3$ itself, from seven printed results of T. C. Huang on the critical model. The next section lists them.
+4. No step of the paper is a hypothesis, and there is no custom axiom.
 
-- Section 2.1: the oscillation `D(F,B)` does not depend on the fields on `B`; for ferromagnetic couplings and increasing `F`, every assignment of `B` gives a mean between the all-minus and all-plus pinned means, `D(F,B)` increases with `B`, and additional pins averaged over the spin law do not increase it (equation (3)). The monotonicity proofs use Holley's inequality from Mathlib.
-- Section 2.2: with every field frozen except `h_i = t` at an unpinned site, the mean of `F` equals `A + ½ D(F,{i}) tanh(u + t)` with `|u| ≤ ∑_j J_ij`, so its derivative is `C(F, σ_i) = ½ D(F,{i}) sech²(u + t)`; for any law with two bounded intervals of positive mass separated by a gap, `𝔼[ψ(X) f(ρX)] ≥ c ρ D` uniformly; and every nonconstant law on `ℝ` has two such intervals.
-- Section 2.5: a field change `u` at one site moves the mean by `tanh u · C(F, σ_i) / (1 + m_i tanh u)`, the symmetric average is `−m_i tanh² u / (1 − m_i² tanh² u) · C(F, σ_i)`, and `|m_i| ≤ tanh(∑_j J_ij + |h_i|)` at an unpinned site.
-- Section 2.7: pinning `U` moves the mean of `G` by exactly `C(G, 1_U) / μ(U)`.
-- Lemma 3.2, steps of the proof: the log cross ratio `4J` and the correlation `tanh J` of the two-ghost table, with `4J ≤ 2 log((1+ρ)/(1−ρ))`; the product inequality `p(a,b′) p(a′,b) ≤ p(a,b) p(a′,b′)` for the joint weights of two sets on a ferromagnetic graph (`a ≥ a′`, `b ≥ b′`), which for disjoint sets is the monotonicity of the likelihood ratio; and the bound by twice the corner contrast for every positive table with monotone likelihood ratios, also for the conditional probabilities.
-- Section 4: the quenched mean as a ratio of `μ₀`-means of `∏(1 + σ_i tanh h_i)` (the `cosh` factors cancel); the disorder mean one of `∏(1 + s_i tanh(ε g_i))` for symmetric laws and any real `s_i`; the orthogonality of the products of `tanh(ε g_i)` behind (21) and (39); and the Cauchy–Schwarz step `D(w+u)² ≤ D(w) D(w+2u)` of (22).
-- Theorem 5.6, steps of the proof: `Z_V(h_i = x) / Z_V(h_i = 0) = cosh x (1 + m tanh x)`; the symmetrization `𝔼 log(1 + m tanh(εg)) = ½ 𝔼 log(1 − m² tanh²(εg))`; the bound (44); and `(q/2) ∫₀¹ s^{2Δ/(3−2Δ)} ds = (3−2Δ)/6 · q`. Theorem 5.5, step 1: `μ(σ_i) − m = (1 − m²) t / (1 + m t)`, so `|μ(σ_i) − m| ≤ 2|t|`.
-- Lemma 5.1 in full: `Y²` is integrable and `𝔼 Y² ≤ S² = ∑ c_i²` (sharper than the printed `4 S²`); the tail bound (28) with the absolute constant `C = 16`; and uniform integrability of the squares for a common law and bounded `S`.
-- Probability and analysis lemmas of the proofs: the moments of `tanh(εg)` for a law of unit second moment; the scalar first-exit step used for (17)–(18); the Lipschitz step after (19), `|log((1+ρ_s)/(1−ρ_s)) − log((1+ρ₀)/(1−ρ₀))| ≤ C (ρ_s − ρ₀)`; the sub-Gaussian bound of Lemma 5.3 from `ψ'' ≤ C`; the second moment `∫ η(y) |y + z|² dy = |z|² + σ_η²` of Theorem 5.4 for every even integrable `η` of mass one with integrable second moment; and the choice of `γ` and `J` in (14).
+## The seven inputs
 
-Given a cited result or an estimate (each listed in the next section):
+All of them are printed in T. C. Huang, *Construction of the three-dimensional Ising conformal field theory*, [Hexagon 2612.02399v1](https://hexagonmath.org/2612.02399v1). The numbers in Lean are those of version 1. Version 2 of that preprint has other numbers, and they stand in the third column.
 
-- Lemma 3.2 as printed, `|log(p(a,b) p(a′,b′) / (p(a,b′) p(a′,b)))| ≤ 4 log((1+ρ)/(1−ρ))` and the same bound for the conditional probabilities — given the upper half of Huang's (14.12) in the form `tanh(K/4) ≤ ρ` (item 3), with `K` the log cross ratio of the constant assignments and `ρ` the zero-field correlation of the constant-assignment ghosts (`Defs/Ghost.lean`).
-- (2): `∑_{x∈Q_d} G(x)² ≤ C d³ A_d²`; Section 2.4: the coefficient `O(√(L A_L))` tends to zero; (14): the first term is at most `C K^{−(p−1)/2 + γ(2−p)}`; (38), (42): `R³ ε⁴ → 0` — given the scale bounds (1).
-- (27): `R(λε)/R(ε) → λ^{−2/(3−2Δ)}` and `b_{R(λε)}/b_{R(ε)} → λ^{−2Δ/(3−2Δ)}` — given the regular variation (25). The bounds on the ratio are proved, not assumed.
-- Lemma 2.3, last step: the disorder variance of the block magnetization is bounded below — given the displayed inequality chain of its proof.
-- Lemma 5.2(2), as an abstract step: `𝔼[μ_h(σ_0) μ_h(σ_x)] ≤ 3 C² A √β` — given a zero mixed moment of the free-cube means and the free-cube comparisons.
-- Theorems 5.4 and 5.5: the interchange of the limits in the removal of the cutoff, with both limits equal and positive — given the fixed-cutoff convergence, the tail bounds and the lower bounds.
-- (33): `ξ_{2,R}/R → (A_M / (6 A_χ))^{1/2} ∈ (0, ∞)` — given (31) and (32).
-- Theorem 5.6, (41): `R³ Δp(ε) → (3−2Δ)/6 · q` — given the bounds from (45), Theorem 5.5 for the thinned laws, (27) and (38).
+| Lean | Version 1 | Version 2 | Content |
+| --- | --- | --- | --- |
+| `ZeroFieldMoments` | Theorem 1.1, a part | Theorem 1.1 | All joint moments of the rescaled spin field on Schwartz functions converge, $1/2<\Delta<3/4$, and the two-point function of the limit is a positive constant times abs(x − y)^(−2Δ) |
+| `PairAverageBound` | (4.20) | (3.9) | The pair function at maximum distance $r\ge1$ is comparable to the average $A_r$ |
+| `AverageRatioBound` | (7.12) | (7.1) | Power bounds for the ratios $A_r/A_L$ with exponents between 1 and 3/2 |
+| `PlusBoundaryBound` | Theorem 14.4, upper bound | Theorem 14.8, (14.18) | The mean of a central spin with plus boundary at distance $r\ge1$ is at most a constant times the square root of $A_r$ |
+| `ConditionalOdds` | Corollary 14.7 with (14.19) | Corollary 14.10 with (14.21) | Bounds for the joint law of two separated sets of spins in finite free subgraphs with arbitrary given fields |
+| `UniformSaturation` | Theorem 15.2, (15.4) | Theorem 14.9, (14.20), a stronger statement | A block with all spins plus and a block under a strong tilt look alike from the other side of a gap |
+| `OscillationBound` | (15.9) | (15.3) | The effect of pinning a block, against pinning a larger one and against the covariance with its block spin, for given fields of finite support that vanish near the block |
 
-## What is taken as given
+| Theorem | Inputs |
+| --- | --- |
+| `theorem_1_1`, `random_field_lowers_critical_temperature` | `AverageRatioBound`, `ConditionalOdds` |
+| `theorem_1_2` | `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound`, `ConditionalOdds`, `UniformSaturation` |
+| `theorem_1_3`, `disconnected_decay` | `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound`, `ConditionalOdds`, `OscillationBound` |
+| `crossover_scale_exponent` | `ZeroFieldMoments`, `PairAverageBound`, `AverageRatioBound` |
+| `proposition_4_1`, `theorem_1_4` | `ZeroFieldMoments`, `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound` |
+| `theorem_1_5`, `correlation_lengths` | `ZeroFieldMoments`, `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound`, `ConditionalOdds`, `OscillationBound` |
 
-1. The scale bounds (1) of the critical three-dimensional Ising model (T. C. Huang, *Construction of the three-dimensional Ising conformal field theory*, Hexagon preprint 2612.02399v1, (4.20), (7.12)–(7.13)): `G(x) ≍ A_{1∨|x|_∞}`, `χ_d ≍ d³ A_d`, `c (L/d)^{p₋} ≤ A_d / A_L ≤ C (L/d)^{p₊}` for `1 ≤ d ≤ L`, with `1 < p₋ < p₊ < 3/2`, and `b_R^{−2} ≍ A_R`. Each theorem takes only the parts it uses, as hypotheses on abstract sequences.
-2. The regular variation (25), `s_{aR}/s_R → a^{3−Δ}` with `s_R` positive and nondecreasing (Huang, Theorem 1.1; D. Goel, *Any magnetic field opens a 3D Ising mass gap and pins down critical exponents*, Hexagon preprint 2612.03270v1, Section 2), and the calibration (26).
-3. For Lemma 3.2: the upper half of Huang's (14.12) (Section 14.4.1), `tanh(K/4) ≤ ρ`, which Huang proves from Corollary 1.3 of J. Ding, J. Song and R. Sun (*A new correlation inequality for Ising models with external fields*, Probab. Theory Related Fields 186 (2023)), ghost balancing and the infinite-strength limit. For the free-cube comparisons of Lemma 5.2: Theorem 1.1 of Ding, Song and Sun, Huang's Theorem 14.4 and (4) of the paper.
-4. Estimates of the paper that are not formalized: the inequality chain of Lemma 2.3, (31)–(32), Lemma 5.3 and the fixed-cutoff moments, the tail bounds (35), (37), the representation (45) and Theorem 5.5. The theorems that use them are deductions.
+None of the inputs is about random fields. The correlation inequalities that the paper cites are not hypotheses: the library proves the inequalities of Griffiths, of Griffiths, Hurst and Sherman (`Lattice/GHS`), and Theorem 1.1 of Ding, Song and Sun for finite graphs and finite fields (`Lattice/DingSongSun`). The inequality of Fortuin, Kasteleyn and Ginibre comes from Mathlib.
 
-## Where the Lean proofs differ from the printed ones
+## The main theorems
 
-- The finite-graph statements hold on any finite graph, with the couplings `J` ferromagnetic where the statement requires it, arbitrary real fields and the pins the statement allows, not only for the nearest-neighbour model on `ℤ³`.
-- The two-interval bound centres the step function at a threshold between the intervals instead of using an independent copy.
-- Lemma 5.1: an induction that conditions on one coordinate at a time gives `𝔼 Y² ≤ ∑ c_i²`; for (28) the change of `Y` from setting one field to zero is split into a bounded and a discarded part, centred separately, and expanding the fourth power of the bounded part replaces the Azuma–Hoeffding inequality.
-- (27): the bounds on the ratio of scales come from the regular variation at a geometric mesh and the monotonicity of `s_R`, without the compactness argument from (1).
-- (2): the cube sum is bounded by the cube of a one-dimensional sum instead of a dyadic summation.
-- The second moment of Theorem 5.4 needs only that `η` is even, not radial.
+| Paper | Lean | File in `RandomFieldIsing/Paper` |
+| --- | --- | --- |
+| Theorem 1.1 | `theorem_1_1` | `Theorem11` |
+| Section 1, first contribution: no coexistence for $\beta<\beta_c+\delta$ | `random_field_lowers_critical_temperature` | `Theorem11` |
+| Theorem 1.2 | `theorem_1_2` | `Theorem12` |
+| Theorem 1.3 | `theorem_1_3` | `Theorem13` |
+| Abstract and Lemma 5.2 (2): the disconnected correlations | `disconnected_decay` | `DisconnectedDecay` |
+| Section 1.1 and equation (27): the scale $R(\varepsilon)$ | `crossover_scale_exponent` | `CrossoverScale` |
+| Proposition 4.1 | `proposition_4_1` | `Theorem14` |
+| Theorem 1.4 | `theorem_1_4` | `Theorem14` |
+| Theorem 1.5, that is Theorems 5.4 to 5.6 | `theorem_1_5` | `Theorem15` |
+| Theorem 5.4, equation (33): the correlation lengths | `correlation_lengths` | `CorrelationLengths` |
 
-## Not formalized
+`CLAIM_MAP.tsv` lists the numbered results of the paper with their Lean names, their inputs and their conditions.
 
-Theorems 1.1–1.4 themselves: Propositions 2.1, 3.1 and 4.1, Lemmas 2.2 and 4.2, the shell argument (8)–(13), the random-current response inequality (16) and the perturbation bounds (17)–(19) for the critical model, the bound (14.12) used in Lemma 3.2 (taken as given), the continuum construction of Section 4 (white noise, multiple Wiener integrals and convergence in `H^{−2}_loc` are not in Lean's library), the infinite-volume amplitudes of Theorems 5.4–5.6, and the annealed form (42) beyond `R³ ε⁴ → 0`.
+## How the objects are defined
 
-## How the release was checked
+- **Critical coupling.** `criticalCoupling` is the infimum of the couplings $\beta\ge0$ at which the mean of the central spin with plus boundary stays away from zero as the box grows. If there were no such coupling, Lean would give 0. `AverageRatioBound` excludes this.
+- **Gibbs measures.** `IsGibbsMeasure β g μ` is the equation of Dobrushin, Lanford and Ruelle in the fixed field $g$, for every finite box. `fieldLaw ν` is the law of independent fields with the law $\nu$, for a probability measure $\nu$.
+- **Influence.** For $r\ge1$, `influence β g r` is the mean of the central spin when all spins of $\partial Q_r$ are plus, minus its mean when all of them are minus.
+- **Scale.** For $R\ge1$, `criticalScale R` is $s_R$, the square root of the variance of the block spin with the profile $\exp(-|x|^2)$, `bScale` is $b_R=R^3/s_R$, and `crossoverStrength R` is $b_R/R^{3/2}$. A crossover scale of $\varepsilon$ is a solution $R\ge1$ of $\varepsilon=b_R/R^{3/2}$.
+- **State.** `disorderedState ε g` is the limit of the Gibbs laws of free cubes in the field $\varepsilon g$ at $\beta_c$. By the first part of Theorem 1.3 it is the only Gibbs measure, for all fields.
+- **Kernels.** `connectedKernel` and `disconnectedKernel` are the means over the fields of the covariance of two spins and of the product of their means. `correlationLength` is the second-moment length with the factor 6 of the paper.
+- **Distributions.** `TestFn n` is the space of the smooth functions on $\mathbb{R}^3$ with support in the ball of radius $n$, with the norm $(\|\varphi\|^2+\|\Delta\varphi\|^2)^{1/2}$ of $L^2$ (`TestFn.norm_sq`). This norm is equivalent to the norm of $H^2$. `LocalDual` is the space of the linear functionals that are bounded for this norm on each ball, that is $H^{-2}_{\rm loc}(\mathbb{R}^3)$. `disorderField R g` and `spinField R σ` are the fields $W_R$ and $X_R$ for $R>0$, constant on the cells of mesh $1/R$, and `spinFieldLaw R ε g` is the random law of $X_R$.
+- **White noise.** The law $W$ in Theorem 1.4 is given by its characteristic function $\exp(-\frac12\int\varphi^2)$.
 
-`scripts/check.sh` (see [README.md](README.md)) builds every proof, checks the hashes of the frozen statement files, scans the sources and compares the axioms Lean reports for every theorem in `CLAIM_MAP.tsv` with [AUDIT.md](AUDIT.md). The folder [../comparator](../comparator) runs `lake comparator`, which checks in a sandbox that the library proves exactly the statements of `Challenge.lean` using only the standard axioms, in standard mode and in `--paranoid` mode (which also checks the export with further kernels).
+## Where the Lean proof differs from the paper
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+1. **Theorem 1.1** follows Sections 2.2 to 2.4: a step function of the field as a test, a random shell, and an iteration on cubes of one fixed size.
+2. **Theorem 1.2.** The paper differentiates in the coupling and uses the two-source inequality (16). In Lean four independent copies of the model give inequalities for pairs of spins (`Near/PairInequalities`), Lemma 3.2 is proved for sets of lattice sites (`Near/ShellRatio`), and a first exit argument compares the model at $\beta$ with the critical one in one finite box. All averages stay those of the critical model.
+3. **Theorem 1.3** follows Sections 2.5 to 2.8. All bounds are first proved in finite boxes, with constants that do not depend on the box.
+4. **Theorem 1.4.** The proof does not follow Section 4. No Wiener chaos, no Cameron–Martin argument and no posterior law occurs in it. The mean of $\exp(iX_R(\varphi))$ is a quotient of two multilinear polynomials in the disorder. Step functions turn it into a continuous function of $W_R(\chi_1),W_R(\chi_2),\dots$ for finitely many test functions, the same function for all laws. Tightness in $H^{-2}_{\rm loc}$ and Prokhorov's theorem for the pairs of a point and a law do the rest. The graph of $Q_t$ is contained in a countable union of compact sets up to a set of measure zero, and so $Q_t$ is measurable.
+5. **Theorem 1.5.** The kernels converge at separated points, again through step functions and the central limit theorem for sums over boxes, and the bounds for their decay give the limits of the sums. The pressure follows from the overlap by thinning the fields, as in the paper.
+
+## What is not here
+
+- The description of $Q_t$ as a posterior law, built from the noise and the critical continuum field (Section 4). Lean proves that the map $Q_t$ exists, that it is measurable and that it is the same for all these laws of the fields. For $t=0$ it is the constant limit law of the model without a field.
+- Lemma 4.2, Lemma 5.3 and, in Lemma 5.2 (1), the uniform integrability for test functions $f$ and the inequality $K_R^{\rm disc}(x)\le q_R$. The proofs here do not need them. Two other statements of the paper are here in another form: Lemma 3.2 for sets of lattice sites (`oddsBound_of_shellLog`, used for Theorem 1.2), and the uniform integrability of $(b_R\mu_h(\sigma_0))^2$ in Lemma 5.2 (1) (`exists_siteMean_tail`, used for Theorem 1.5).
+- The results of others in Sections 1 and 1.2, except the inequality of Ding, Song and Sun. Among them is the theorem that order survives at every fixed $\beta>\beta_c$ for weak Gaussian disorder. No theorem here uses them.
+
+## Where the steps of the proof are
+
+| Paper | Folder or file in `RandomFieldIsing` | What stands there |
+| --- | --- | --- |
+| Section 2.1 | `Lattice` | finite Ising models, the infinite-volume state, correlation inequalities, the averages $A_r$, the scale $s_R$ |
+| Sections 2.2 to 2.4 | `Field` | the averaged field derivative, the shell, the iteration near $\beta_c$, uniqueness |
+| Sections 2.5 to 2.8 | `Weak` | Lemma 2.2 (`Oscillation`), the contraction at the crossover scale, both decay estimates (`Endpoints`), Lemma 2.3 (`BlockVariance`) |
+| Section 3 | `Near` | the model slightly above $\beta_c$ in a finite box |
+| Section 4 | `Kernel`, `Multilinear`, `Continuum` | the zero-field kernels, multilinear polynomials of independent variables, the space $H^{-2}_{\rm loc}$, tightness and the joint limit (`JointLimit`) |
+| Sections 5.1 to 5.3 | `Amplitude`, `Proofs/Tail` | uniform integrability (Lemma 5.1), the limits of the kernels and of the overlap |
+| Section 5.4 | `Pressure`, `Proofs` | the quenched pressure and its singular part |
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

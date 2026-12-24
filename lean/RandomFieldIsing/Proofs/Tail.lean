@@ -379,6 +379,9 @@ end Truncation
 
 open Truncation
 
+/-- **Lemma 5.1**, equation (28), with the constant `16`.  `Y` is a measurable function of `m` independent variables with a
+law of second moment one.  It has mean zero and changes by at most `c i * |x - g i|` if the variable `g i` becomes `x`,
+and `S² = ∑ c i²`. -/
 theorem lemma_5_1_tail_proof {m : ℕ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h2 : Integrable (fun x => x ^ 2) ν) (hvar : ∫ x, x ^ 2 ∂ν = 1)
     (Y : (Fin m → ℝ) → ℝ) (hY : Measurable Y)
@@ -418,6 +421,8 @@ private theorem tail_tends_to_zero {ν : Measure ℝ} [IsProbabilityMeasure ν]
   simp only [integral_indicator (he _), integral_zero] at hlim
   exact hlim
 
+/-- **Lemma 5.1**, last assertion.  For one law `ν` of second moment one, the squares of all such functions with
+`∑ c i² ≤ B²` are uniformly integrable, also uniformly in the number `m` of variables. -/
 theorem lemma_5_1_uniform_proof (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h2 : Integrable (fun x => x ^ 2) ν) (hvar : ∫ x, x ^ 2 ∂ν = 1)
     {B δ : ℝ} (hB : 0 < B) (hδ : 0 < δ) :
